@@ -1,0 +1,36 @@
+State 84 conflicts: 1 shift/reduce
+State 84
+
+  105 function_signature: parameters .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+  106                   | parameters . result
+
+    IDENTIFIER    shift, and go to state 3
+    KW_FUNC       shift, and go to state 50
+    KW_INTERFACE  shift, and go to state 51
+    KW_MAP        shift, and go to state 52
+    KW_STRUCT     shift, and go to state 53
+    KW_CHAN       shift, and go to state 54
+    "*"           shift, and go to state 55
+    "<-"          shift, and go to state 56
+    "("           shift, and go to state 168
+    "["           shift, and go to state 59
+
+    "("       [reduce using rule 105 (function_signature)]
+    $default  reduce using rule 105 (function_signature)
+
+    unparenthesized_type  go to state 169
+    type_name             go to state 63
+    non_name_type         go to state 64
+    constraint_type       go to state 65
+    array_type            go to state 66
+    pointer_type          go to state 67
+    map_type              go to state 68
+    struct_type           go to state 69
+    interface_type        go to state 70
+    function_type         go to state 71
+    channel_type          go to state 72
+    chan_prefix           go to state 73
+    result                go to state 170
+    identifier            go to state 91
+    brackets              go to state 78
+    nonempty_brackets     go to state 79

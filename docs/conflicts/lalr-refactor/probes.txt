@@ -1,0 +1,42 @@
+grouped-lists 0 
+left-parameters 0 
+common-receiver 0 
+left-arguments 0 
+left-type-parameters 0 
+left-statements 0 
+left-cases 0 
+common-for-post 0 
+compact-bracket-constraints 0 
+single-channel-rule 1 306: 17 reduce/reduce
+candidate.y: error: reduce/reduce conflicts: 17 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+shared-bracket-names 0 
+common-result-type 0 
+case-separators 0 
+attempt-result-type 1 273: 1 shift/reduce
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-array-length 1 180: 1 shift/reduce
+candidate.y: warning: 1 nonterminal useless in grammar [-Wother]
+candidate.y: warning: 2 rules useless in grammar [-Wother]
+candidate.y:616.1-8: warning: nonterminal useless in grammar: brackets [-Wother]
+  616 | ); }
+      | ^~~~~~~~
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-general-arguments 1 340: 2 shift/reduce, 3 reduce/reduce; 412: 1 reduce/reduce
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 4 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-channel-priority 1 219: 6 shift/reduce
+candidate.y: error: shift/reduce conflicts: 6 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-direct-bracket-array 1 254: 10 reduce/reduce
+candidate.y: error: reduce/reduce conflicts: 10 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-empty-signature-priority 1 84: 1 shift/reduce
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+attempt-name-priority 1 91: 1 shift/reduce; 207: 1 shift/reduce
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples

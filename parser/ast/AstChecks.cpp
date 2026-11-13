@@ -92,6 +92,11 @@ namespace {
                 return CheckTargets(node, 2);
             case K::TypeSwitchGuard:
                 return CheckTargets(node, 1);
+            case K::Post: {
+                const AstNode* statement = node->children.front();
+                return statement->kind != K::ShortDeclaration
+                    || Error(statement, "for post statement cannot be a short variable declaration");
+            }
             case K::ExpressionStatement: {
                 const AstNode* expression = Unparen(node->children.front());
                 return expression->kind == K::Call || expression->kind == K::Receive

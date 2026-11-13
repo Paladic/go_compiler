@@ -51,7 +51,7 @@ mark { background: light-dark(#ffd7d2,#74413d); color: CanvasText; font-weight: 
 </style>
 <header><h1>Дерево AST</h1><div class="file">tests/invalid/local_receiver_parameter_empty.go</div></header>
 <main>
-<section class="problem" id="diagnostic" data-begin="23" data-end="24"><h2>Разбор остановился до построения AST</h2><pre>3:13 syntax error, unexpected ], expecting IDENTIFIER</pre></section>
+<section class="problem" id="diagnostic" data-begin="23" data-end="24"><h2>Разбор остановился до построения AST</h2><pre>3:13 syntax error, unexpected ]</pre></section>
 <h2>Исходный код</h2><pre id="error-source"></pre>
 </main>
 <template id="source">cGFja2FnZSBwCgpmdW5jIChiIEJveFtdKSBNZXRob2QoKSB7fQo=</template>
@@ -189,10 +189,17 @@ function setupTree() {
     }
     nodes.get(first.id).classList.add("error-node");
   }
-  select(first);
-  const firstNode = nodes.get(first.id);
-  viewport.scrollLeft = Number(firstNode.dataset.x) - viewport.clientWidth / 2;
-  if (diagnostic) viewport.scrollTop = Number(firstNode.dataset.y) - viewport.clientHeight / 2;
+  function focus(row, centerVertically) {
+    select(row);
+    const node = nodes.get(row.id);
+    viewport.scrollLeft = Number(node.dataset.x) * scale - viewport.clientWidth / 2;
+    if (centerVertically) viewport.scrollTop = Number(node.dataset.y) * scale - viewport.clientHeight / 2;
+  }
+  const linked = () => rowById.get(globalThis.location?.hash.slice(1));
+  focus(linked() || first, Boolean(linked() || diagnostic));
+  globalThis.addEventListener?.("hashchange", () => {
+    if (linked()) focus(linked(), true);
+  });
 }
 
 if (byId("graph")) setupTree();

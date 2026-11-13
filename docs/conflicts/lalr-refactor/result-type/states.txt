@@ -1,0 +1,10 @@
+State 273 conflicts: 1 shift/reduce
+State 273
+
+   42 type: "(" type . ")"
+  113 parameter_item: type .  [")", ","]
+
+    ")"  shift, and go to state 210
+
+    ")"       [reduce using rule 113 (parameter_item)]
+    $default  reduce using rule 113 (parameter_item)

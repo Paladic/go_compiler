@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка упрощений LALR(1)</title>
+<style>
+  body { max-width: 66rem; margin: auto; padding: 1.5rem 1rem 3rem; font: 16px/1.55 system-ui, sans-serif; }
+  :root { color-scheme: light dark; }
+  .table, pre { overflow: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid gray; padding: .5rem; text-align: left; vertical-align: top; }
+</style>
+<main>
+<nav><a href="../../GRAMMAR-REFACTOR.html">Текущая грамматика</a> · <a href="../INDEX.html">Архив экспериментов</a></nav>
+<h1>Проверка упрощений LALR(1)</h1>
+<p>Отчёты сняты Bison 3.8.2 с отдельных вариантов грамматики. Shift/reduce означает выбор между чтением следующего токена и свёрткой. Reduce/reduce означает выбор между двумя свёртками при одном токене просмотра вперёд. Номера состояний относятся к конкретному кандидату.</p>
+<div class="table"><table>
+<thead><tr><th>Эксперимент</th><th>Конфликты</th><th>Почему возникает конфликт</th></tr></thead>
+<tbody>
+<tr><td><a href="result-type/states.txt">Разрешить весь type в result</a> · <a href="result-type/counterexample.txt">Контрпример</a></td><td>1 shift/reduce</td><td>На <code>)</code> после <code>(T</code> можно либо закрыть тип, либо завершить элемент списка результатов. Итоговое правило использует общий <code>unparenthesized_type</code>.</td></tr>
+<tr><td><a href="argument-type/states.txt">Разрешить весь type первым аргументом</a></td><td>2 shift/reduce, 4 reduce/reduce</td><td>В <code>f(T)</code> имя одновременно сворачивается как тип и выражение. Для явно типовых форм остаётся <code>non_expression_type</code>.</td></tr>
+<tr><td><a href="array-length/states.txt">Разобрать длину массива отдельно как expression</a></td><td>1 shift/reduce</td><td>На <code>]</code> после выражения автомат выбирает между завершением длины и свёрткой элемента общего списка. Общие скобки позволяют принять решение после чтения объявления.</td></tr>
+<tr><td><a href="bracket-array/states.txt">Подставить array_type в ограничение внутри скобок</a></td><td>10 reduce/reduce</td><td>После <code>T[N]</code> автомат может свернуть постфиксное выражение или начать тип массива для ограничения. В рабочей грамматике отдельно записана форма среза <code>[]</code>, а для непустых скобок сохранён общий префикс.</td></tr>
+<tr><td><a href="channel-prefix/states.txt">Встроить chan_prefix</a></td><td>17 reduce/reduce</td><td>Завершённые <code>chan type</code> и <code>&lt;- chan type</code> имеют одинаковые продолжения. <code>chan_prefix</code> позволяет разобрать направление до завершения типа канала.</td></tr>
+<tr><td><a href="name-end/states.txt">Убрать NAME_END</a></td><td>2 shift/reduce</td><td>После имени точка может начинать квалифицированный тип, а <code>[</code> может продолжать поле с массивом или встроенный параметризованный тип. В рабочем автомате чтение продолжения имеет приоритет.</td></tr>
+<tr><td><a href="empty-signature/states.txt">Убрать EMPTY_SIGNATURE</a></td><td>1 shift/reduce</td><td>После параметров <code>(</code> может открывать список результатов или продолжение уже завершённого функционального типа. Рабочая таблица читает список результатов.</td></tr>
+<tr><td><a href="chan-bare/states.txt">Убрать CHAN_BARE</a></td><td>6 shift/reduce</td><td>После <code>&lt;- chan</code> автомат выбирает между чтением типа элемента и свёрткой <code>chan_prefix</code>. Служебный приоритет делает выбор явным.</td></tr>
+</tbody>
+</table></div>
+<p>Список вариантов и сообщения Bison собраны в <a href="probes.txt">логе прогонов</a>. Текущая грамматика генерируется с нулём неразрешённых конфликтов. Для просмотра её состояний выполните команду из корня проекта.</p>
+<pre><code>win_bison -Wall -Wno-precedence -Werror=conflicts-sr -Werror=conflicts-rr --report=state,lookaheads,solved --report-file=build/parser.output -o build/parser-report.cpp parser/parser.y</code></pre>
+</main>
+</html>

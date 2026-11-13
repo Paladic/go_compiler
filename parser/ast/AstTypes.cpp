@@ -255,6 +255,46 @@ namespace {
         return name->kind == K::Identifier ? name : nullptr;
     }
 
+    AstNode* ReceiverBase(AstNode* type) {
+        while (type->kind == K::Parenthesized) type = type->children.front();
+        if (type->kind == K::PointerType) {
+            type = type->children.front();
+            while (type->kind == K::Parenthesized) type = type->children.front();
+        }
+        return type;
+    }
+
+    bool ResolveReceiver(AstNode* receiver) {
+        if (receiver->children.size() != 1 || receiver->children.front()->kind != K::Parameter) {
+            return Error(receiver, "method receiver must have exactly one non-variadic parameter");
+        }
+        AstNode* parameter = receiver->children.front();
+        AstNode* type = parameter->children.back();
+        AstNode* base = ReceiverBase(type);
+        if (base->kind != K::NamedType || base->children.front()->kind != K::Identifier) {
+            return Error(base, "method receiver requires an unqualified type name with at most one pointer");
+        }
+        if (base->children.size() == 2) {
+            AstNode*& brackets = base->children.back();
+            for (const AstNode* name : brackets->children) {
+                if (name->kind != K::Identifier) {
+                    return Error(name, "receiver type arguments must be identifiers");
+                }
+            }
+            // Receiver arguments declare names, so keep the Names group used by method analysis.
+            auto namesRange = Ast::Span(brackets->children.front()->range, brackets->children.back()->range);
+            AstNode* names = Ast::Node(K::Names, namesRange);
+            names->children.swap(brackets->children);
+            brackets = Ast::Node(K::TypeArguments, brackets->range, {names});
+        }
+        receiver->children.clear();
+        if (parameter->children.size() == 2) {
+            receiver->children.push_back(parameter->children.front()->children.front());
+        }
+        receiver->children.push_back(type);
+        return true;
+    }
+
     bool ResolveParameters(AstNode* list) {
         const auto isNamed = [](AstNode* parameter) { return parameter->children.size() == 2; };
         if (std::none_of(list->children.begin(), list->children.end(), isNamed)) return true;
@@ -320,6 +360,7 @@ namespace {
             case K::ArrayType: return ResolveArray(node);
             case K::CompositeLiteral: return ResolveComposite(node);
             case K::TypeSpec: case K::TypeAlias: return ResolveTypeSpec(node);
+            case K::Receiver: return ResolveReceiver(node);
             case K::Parameters: case K::Results: return ResolveParameters(node);
             case K::TypeParameters: return ResolveTypeParameters(node);
             case K::Call: return ResolveCall(node);

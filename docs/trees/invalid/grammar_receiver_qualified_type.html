@@ -51,8 +51,91 @@ mark { background: light-dark(#ffd7d2,#74413d); color: CanvasText; font-weight: 
 </style>
 <header><h1>Дерево AST</h1><div class="file">tests/invalid/grammar_receiver_qualified_type.go</div></header>
 <main>
-<section class="problem" id="diagnostic" data-begin="22" data-end="23"><h2>Разбор остановился до построения AST</h2><pre>1:23 syntax error, unexpected ., expecting )</pre></section>
-<h2>Исходный код</h2><pre id="error-source"></pre>
+<section class="problem" id="diagnostic" data-begin="19" data-end="24"><h2>Дерево отклонено проверкой AST</h2><pre>1:20 method receiver requires an unqualified type name with at most one pointer</pre></section>
+<nav aria-label="Режим просмотра">
+<button type="button" id="show-graph" aria-pressed="true">Граф</button>
+<button type="button" id="show-list" aria-pressed="false">Список узлов</button>
+</nav>
+<div id="views">
+<section aria-label="Узлы дерева">
+<div id="graph-view">
+<nav aria-label="Масштаб графа">
+<button type="button" id="zoom-out" aria-label="Уменьшить">−</button>
+<button type="button" id="zoom-in" aria-label="Увеличить">+</button>
+<output id="zoom-value" aria-label="Текущий масштаб">100%</output>
+<button type="button" id="zoom-fit">Уместить дерево</button>
+</nav>
+<div id="viewport" tabindex="0" aria-label="Панорама дерева. Перетащите для прокрутки">
+<svg id="graph" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Дерево AST" width="1662" height="690" viewBox="0 0 1662 690">
+<g class="edges" aria-hidden="true">
+<path d="M582 78 C582 100 129 100 129 122"/>
+<path d="M582 78 C582 100 1035 100 1035 122"/>
+<path d="M129 176 C129 198 129 198 129 220"/>
+<path d="M1035 176 C1035 198 538 198 538 220"/>
+<path d="M1035 176 C1035 198 1065 198 1065 220"/>
+<path d="M1035 176 C1035 198 1299 198 1299 220"/>
+<path d="M1035 176 C1035 198 1533 198 1533 220"/>
+<path d="M538 274 C538 296 538 296 538 318"/>
+<path d="M538 372 C538 394 363 394 363 416"/>
+<path d="M538 372 C538 394 714 394 714 416"/>
+<path d="M363 470 C363 492 363 492 363 514"/>
+<path d="M714 470 C714 492 714 492 714 514"/>
+<path d="M714 568 C714 590 597 590 597 612"/>
+<path d="M714 568 C714 590 831 590 831 612"/>
+<path d="M1299 274 C1299 296 1299 296 1299 318"/>
+</g>
+<g class="graph-node" data-node="n1" data-x="582" data-y="24" tabindex="0" role="button" transform="translate(477 24)"><title>#1 File</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#1</tspan> File</text><text class="node-detail" x="10" y="41">1:1 – 2:1</text></g>
+<g class="graph-node" data-node="n2" data-x="129" data-y="122" tabindex="0" role="button" transform="translate(24 122)"><title>#2 Package</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#2</tspan> Package</text><text class="node-detail" x="10" y="41">1:1 – 1:10</text></g>
+<g class="graph-node terminal" data-node="n3" data-x="129" data-y="220" tabindex="0" role="button" transform="translate(24 220)"><title>#3 Identifier · p</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#3</tspan> Identifier</text><text class="node-detail" x="10" y="41">p</text></g>
+<g class="graph-node" data-node="n4" data-x="1035" data-y="122" tabindex="0" role="button" transform="translate(930 122)"><title>#4 Method</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#4</tspan> Method</text><text class="node-detail" x="10" y="41">1:12 – 1:32</text></g>
+<g class="graph-node" data-node="n5" data-x="538" data-y="220" tabindex="0" role="button" transform="translate(433 220)"><title>#5 Receiver</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#5</tspan> Receiver</text><text class="node-detail" x="10" y="41">1:17 – 1:26</text></g>
+<g class="graph-node" data-node="n6" data-x="538" data-y="318" tabindex="0" role="button" transform="translate(433 318)"><title>#6 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#6</tspan> Parameter</text><text class="node-detail" x="10" y="41">1:18 – 1:25</text></g>
+<g class="graph-node" data-node="n7" data-x="363" data-y="416" tabindex="0" role="button" transform="translate(258 416)"><title>#7 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#7</tspan> Names</text><text class="node-detail" x="10" y="41">1:18 – 1:19</text></g>
+<g class="graph-node terminal" data-node="n8" data-x="363" data-y="514" tabindex="0" role="button" transform="translate(258 514)"><title>#8 Identifier · x</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#8</tspan> Identifier</text><text class="node-detail" x="10" y="41">x</text></g>
+<g class="graph-node" data-node="n9" data-x="714" data-y="416" tabindex="0" role="button" transform="translate(609 416)"><title>#9 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#9</tspan> NamedType</text><text class="node-detail" x="10" y="41">1:20 – 1:25</text></g>
+<g class="graph-node" data-node="n10" data-x="714" data-y="514" tabindex="0" role="button" transform="translate(609 514)"><title>#10 Selector</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#10</tspan> Selector</text><text class="node-detail" x="10" y="41">1:20 – 1:25</text></g>
+<g class="graph-node terminal" data-node="n11" data-x="597" data-y="612" tabindex="0" role="button" transform="translate(492 612)"><title>#11 Identifier · pkg</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#11</tspan> Identifier</text><text class="node-detail" x="10" y="41">pkg</text></g>
+<g class="graph-node terminal" data-node="n12" data-x="831" data-y="612" tabindex="0" role="button" transform="translate(726 612)"><title>#12 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#12</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node terminal" data-node="n13" data-x="1065" data-y="220" tabindex="0" role="button" transform="translate(960 220)"><title>#13 Identifier · M</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#13</tspan> Identifier</text><text class="node-detail" x="10" y="41">M</text></g>
+<g class="graph-node" data-node="n14" data-x="1299" data-y="220" tabindex="0" role="button" transform="translate(1194 220)"><title>#14 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#14</tspan> Signature</text><text class="node-detail" x="10" y="41">1:28 – 1:30</text></g>
+<g class="graph-node terminal" data-node="n15" data-x="1299" data-y="318" tabindex="0" role="button" transform="translate(1194 318)"><title>#15 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#15</tspan> Parameters</text><text class="node-detail" x="10" y="41">1:28 – 1:30</text></g>
+<g class="graph-node terminal" data-node="n16" data-x="1533" data-y="220" tabindex="0" role="button" transform="translate(1428 220)"><title>#16 Block</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#16</tspan> Block</text><text class="node-detail" x="10" y="41">1:30 – 1:32</text></g>
+</svg>
+</div></div>
+<div id="list-view" hidden>
+<nav aria-label="Управление списком">
+<button type="button" id="expand">Развернуть всё</button>
+<button type="button" id="collapse">Свернуть до корня</button>
+</nav>
+<div id="tree">
+<details open><summary class="row" id="n1" data-begin="0" data-end="32"><span class="id">#1</span> <strong>File</strong> <small>1:1 – 2:1</small></summary><div class="children">
+<details open><summary class="row" id="n2" data-begin="0" data-end="9"><span class="id">#2</span> <strong>Package</strong> <small>1:1 – 1:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n3" data-begin="8" data-end="9"><span class="id">#3</span> <strong>Identifier</strong> <code class="value">p</code> <small>1:9 – 1:10</small></button>
+</div></details>
+<details open><summary class="row" id="n4" data-begin="11" data-end="31"><span class="id">#4</span> <strong>Method</strong> <small>1:12 – 1:32</small></summary><div class="children">
+<details open><summary class="row" id="n5" data-begin="16" data-end="25"><span class="id">#5</span> <strong>Receiver</strong> <small>1:17 – 1:26</small></summary><div class="children">
+<details><summary class="row" id="n6" data-begin="17" data-end="24"><span class="id">#6</span> <strong>Parameter</strong> <small>1:18 – 1:25</small></summary><div class="children">
+<details><summary class="row" id="n7" data-begin="17" data-end="18"><span class="id">#7</span> <strong>Names</strong> <small>1:18 – 1:19</small></summary><div class="children">
+<button type="button" class="leaf row" id="n8" data-begin="17" data-end="18"><span class="id">#8</span> <strong>Identifier</strong> <code class="value">x</code> <small>1:18 – 1:19</small></button>
+</div></details>
+<details><summary class="row" id="n9" data-begin="19" data-end="24"><span class="id">#9</span> <strong>NamedType</strong> <small>1:20 – 1:25</small></summary><div class="children">
+<details><summary class="row" id="n10" data-begin="19" data-end="24"><span class="id">#10</span> <strong>Selector</strong> <small>1:20 – 1:25</small></summary><div class="children">
+<button type="button" class="leaf row" id="n11" data-begin="19" data-end="22"><span class="id">#11</span> <strong>Identifier</strong> <code class="value">pkg</code> <small>1:20 – 1:23</small></button>
+<button type="button" class="leaf row" id="n12" data-begin="23" data-end="24"><span class="id">#12</span> <strong>Identifier</strong> <code class="value">T</code> <small>1:24 – 1:25</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<button type="button" class="leaf row" id="n13" data-begin="26" data-end="27"><span class="id">#13</span> <strong>Identifier</strong> <code class="value">M</code> <small>1:27 – 1:28</small></button>
+<details open><summary class="row" id="n14" data-begin="27" data-end="29"><span class="id">#14</span> <strong>Signature</strong> <small>1:28 – 1:30</small></summary><div class="children">
+<button type="button" class="leaf row" id="n15" data-begin="27" data-end="29"><span class="id">#15</span> <strong>Parameters</strong> <small>1:28 – 1:30</small></button>
+</div></details>
+<button type="button" class="leaf row" id="n16" data-begin="29" data-end="31"><span class="id">#16</span> <strong>Block</strong> <small>1:30 – 1:32</small></button>
+</div></details>
+</div></details>
+</div></div></section>
+<aside><h2>Исходный код узла</h2><div id="selection"></div><pre id="excerpt"></pre></aside>
+</div>
 </main>
 <template id="source">cGFja2FnZSBwOyBmdW5jICh4IHBrZy5UKSBNKCl7fQo=</template>
 <script>
@@ -189,10 +272,17 @@ function setupTree() {
     }
     nodes.get(first.id).classList.add("error-node");
   }
-  select(first);
-  const firstNode = nodes.get(first.id);
-  viewport.scrollLeft = Number(firstNode.dataset.x) - viewport.clientWidth / 2;
-  if (diagnostic) viewport.scrollTop = Number(firstNode.dataset.y) - viewport.clientHeight / 2;
+  function focus(row, centerVertically) {
+    select(row);
+    const node = nodes.get(row.id);
+    viewport.scrollLeft = Number(node.dataset.x) * scale - viewport.clientWidth / 2;
+    if (centerVertically) viewport.scrollTop = Number(node.dataset.y) * scale - viewport.clientHeight / 2;
+  }
+  const linked = () => rowById.get(globalThis.location?.hash.slice(1));
+  focus(linked() || first, Boolean(linked() || diagnostic));
+  globalThis.addEventListener?.("hashchange", () => {
+    if (linked()) focus(linked(), true);
+  });
 }
 
 if (byId("graph")) setupTree();

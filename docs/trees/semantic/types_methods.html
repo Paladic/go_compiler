@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дерево AST</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --line: light-dark(#c7d3df,#374557);
+  --accent: light-dark(#17529e,#9abcff);
+  --panel: light-dark(#f3f7fb,#161e2a);
+  --selected: light-dark(#e1edff,#263955);
+  --error: light-dark(#9e3026,#ffb0a8);
+}
+* { box-sizing: border-box; }
+body { font: 15px Inter,system-ui,sans-serif; margin: 0; background: Canvas; color: CanvasText; }
+header, main { padding: 1rem clamp(1rem,3vw,2.5rem); }
+header { border-bottom: 1px solid var(--line); }
+h1 { margin: 0 0 .45rem; font-size: 1.65rem; }
+h2 { font-size: 1.05rem; margin: 0 0 .65rem; }
+.file { overflow-wrap: anywhere; }
+nav { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-bottom: .65rem; }
+nav button { cursor: pointer; border: 1px solid var(--line); border-radius: .35rem; background: Canvas; color: CanvasText; padding: .35rem .65rem; }
+nav button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
+#views { display: grid; grid-template-columns: minmax(0,1fr) minmax(15rem,26%); gap: 1.2rem; align-items: start; }
+#viewport { height: clamp(20rem,62vh,40rem); overflow: auto; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); cursor: grab; }
+#viewport.dragging { cursor: grabbing; user-select: none; }
+#graph { display: block; }
+.edges { fill: none; stroke: light-dark(#8194aa,#74869f); stroke-width: 1.5; }
+.graph-node { cursor: pointer; }
+.dragging .graph-node { cursor: grabbing; }
+.graph-node rect { fill: Canvas; stroke: var(--accent); stroke-width: 1.25; }
+.graph-node.terminal rect { stroke: var(--line); }
+.graph-node:hover rect, .graph-node:focus rect, .graph-node[aria-current="true"] rect { fill: var(--selected); stroke: var(--accent); stroke-width: 2.5; }
+.graph-node.error-node rect { stroke: var(--error); stroke-width: 2.5; }
+.graph-node text { fill: CanvasText; font: 600 13px Inter,system-ui,sans-serif; pointer-events: none; }
+.graph-node .node-id, .graph-node .node-detail { fill: var(--accent); font: 12px ui-monospace,monospace; }
+#tree { overflow-x: auto; padding: .25rem; }
+.children { border-left: 1px solid var(--line); margin-left: .55rem; padding-left: .85rem; }
+.row { text-align: left; cursor: pointer; padding: .3rem .4rem; border-radius: .35rem; overflow-wrap: anywhere; }
+.row:hover, .row[aria-current="true"] { background: var(--selected); }
+.leaf { display: block; font: inherit; color: inherit; background: none; border: 0; }
+.id, small { color: GrayText; font-size: .78rem; }
+.value { color: var(--accent); white-space: pre-wrap; }
+aside { border: 1px solid var(--line); border-radius: .55rem; padding: 1rem; min-width: 0; }
+pre { max-height: 65vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.problem { border-left: 3px solid var(--error); padding: .15rem .8rem; margin-bottom: 1rem; }
+.problem pre { margin: .35rem 0; color: var(--error); }
+mark { background: light-dark(#ffd7d2,#74413d); color: CanvasText; font-weight: bold; }
+@media (max-width: 800px) { #views { grid-template-columns: minmax(0,1fr); } }
+</style>
+<header><h1>Дерево AST</h1><div class="file">tests/semantic/types_methods.go</div></header>
+<main>
+<nav aria-label="Режим просмотра">
+<button type="button" id="show-graph" aria-pressed="true">Граф</button>
+<button type="button" id="show-list" aria-pressed="false">Список узлов</button>
+</nav>
+<div id="views">
+<section aria-label="Узлы дерева">
+<div id="graph-view">
+<nav aria-label="Масштаб графа">
+<button type="button" id="zoom-out" aria-label="Уменьшить">−</button>
+<button type="button" id="zoom-in" aria-label="Увеличить">+</button>
+<output id="zoom-value" aria-label="Текущий масштаб">100%</output>
+<button type="button" id="zoom-fit">Уместить дерево</button>
+</nav>
+<div id="viewport" tabindex="0" aria-label="Панорама дерева. Перетащите для прокрутки">
+<svg id="graph" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Дерево AST" width="23658" height="1082" viewBox="0 0 23658 1082">
+<g class="edges" aria-hidden="true">
+<path d="M9759 78 C9759 100 129 100 129 122"/>
+<path d="M9759 78 C9759 100 860 100 860 122"/>
+<path d="M9759 78 C9759 100 2352 100 2352 122"/>
+<path d="M9759 78 C9759 100 2820 100 2820 122"/>
+<path d="M9759 78 C9759 100 3463 100 3463 122"/>
+<path d="M9759 78 C9759 100 5218 100 5218 122"/>
+<path d="M9759 78 C9759 100 6154 100 6154 122"/>
+<path d="M9759 78 C9759 100 7090 100 7090 122"/>
+<path d="M9759 78 C9759 100 7792 100 7792 122"/>
+<path d="M9759 78 C9759 100 8436 100 8436 122"/>
+<path d="M9759 78 C9759 100 10585 100 10585 122"/>
+<path d="M9759 78 C9759 100 14607 100 14607 122"/>
+<path d="M9759 78 C9759 100 16509 100 16509 122"/>
+<path d="M9759 78 C9759 100 19390 100 19390 122"/>
+<path d="M129 176 C129 198 129 198 129 220"/>
+<path d="M860 176 C860 198 860 198 860 220"/>
+<path d="M860 274 C860 296 363 296 363 318"/>
+<path d="M860 274 C860 296 1357 296 1357 318"/>
+<path d="M1357 372 C1357 394 831 394 831 416"/>
+<path d="M1357 372 C1357 394 1416 394 1416 416"/>
+<path d="M1357 372 C1357 394 1884 394 1884 416"/>
+<path d="M831 470 C831 492 597 492 597 514"/>
+<path d="M831 470 C831 492 831 492 831 514"/>
+<path d="M831 470 C831 492 1065 492 1065 514"/>
+<path d="M597 568 C597 590 597 590 597 612"/>
+<path d="M831 568 C831 590 831 590 831 612"/>
+<path d="M1065 568 C1065 590 1065 590 1065 612"/>
+<path d="M1416 470 C1416 492 1299 492 1299 514"/>
+<path d="M1416 470 C1416 492 1533 492 1533 514"/>
+<path d="M1299 568 C1299 590 1299 590 1299 612"/>
+<path d="M1533 568 C1533 590 1533 590 1533 612"/>
+<path d="M1884 470 C1884 492 1767 492 1767 514"/>
+<path d="M1884 470 C1884 492 2001 492 2001 514"/>
+<path d="M1767 568 C1767 590 1767 590 1767 612"/>
+<path d="M2001 568 C2001 590 2001 590 2001 612"/>
+<path d="M2001 666 C2001 688 2001 688 2001 710"/>
+<path d="M2352 176 C2352 198 2352 198 2352 220"/>
+<path d="M2352 274 C2352 296 2235 296 2235 318"/>
+<path d="M2352 274 C2352 296 2469 296 2469 318"/>
+<path d="M2469 372 C2469 394 2469 394 2469 416"/>
+<path d="M2820 176 C2820 198 2820 198 2820 220"/>
+<path d="M2820 274 C2820 296 2703 296 2703 318"/>
+<path d="M2820 274 C2820 296 2937 296 2937 318"/>
+<path d="M2937 372 C2937 394 2937 394 2937 416"/>
+<path d="M3463 176 C3463 198 3463 198 3463 220"/>
+<path d="M3463 274 C3463 296 3171 296 3171 318"/>
+<path d="M3463 274 C3463 296 3756 296 3756 318"/>
+<path d="M3756 372 C3756 394 3756 394 3756 416"/>
+<path d="M3756 470 C3756 492 3405 492 3405 514"/>
+<path d="M3756 470 C3756 492 4107 492 4107 514"/>
+<path d="M4107 568 C4107 590 3756 590 3756 612"/>
+<path d="M4107 568 C4107 590 4458 590 4458 612"/>
+<path d="M3756 666 C3756 688 3756 688 3756 710"/>
+<path d="M3756 764 C3756 786 3639 786 3639 808"/>
+<path d="M3756 764 C3756 786 3873 786 3873 808"/>
+<path d="M3639 862 C3639 884 3639 884 3639 906"/>
+<path d="M3873 862 C3873 884 3873 884 3873 906"/>
+<path d="M3873 960 C3873 982 3873 982 3873 1004"/>
+<path d="M4458 666 C4458 688 4224 688 4224 710"/>
+<path d="M4458 666 C4458 688 4692 688 4692 710"/>
+<path d="M4224 764 C4224 786 4107 786 4107 808"/>
+<path d="M4224 764 C4224 786 4341 786 4341 808"/>
+<path d="M4107 862 C4107 884 4107 884 4107 906"/>
+<path d="M4341 862 C4341 884 4341 884 4341 906"/>
+<path d="M4692 764 C4692 786 4575 786 4575 808"/>
+<path d="M4692 764 C4692 786 4809 786 4809 808"/>
+<path d="M4575 862 C4575 884 4575 884 4575 906"/>
+<path d="M4809 862 C4809 884 4809 884 4809 906"/>
+<path d="M5218 176 C5218 198 5218 198 5218 220"/>
+<path d="M5218 274 C5218 296 5043 296 5043 318"/>
+<path d="M5218 274 C5218 296 5394 296 5394 318"/>
+<path d="M5394 372 C5394 394 5277 394 5277 416"/>
+<path d="M5394 372 C5394 394 5511 394 5511 416"/>
+<path d="M5511 470 C5511 492 5511 492 5511 514"/>
+<path d="M6154 176 C6154 198 6154 198 6154 220"/>
+<path d="M6154 274 C6154 296 5745 296 5745 318"/>
+<path d="M6154 274 C6154 296 6096 296 6096 318"/>
+<path d="M6154 274 C6154 296 6564 296 6564 318"/>
+<path d="M6096 372 C6096 394 6096 394 6096 416"/>
+<path d="M6096 470 C6096 492 5979 492 5979 514"/>
+<path d="M6096 470 C6096 492 6213 492 6213 514"/>
+<path d="M5979 568 C5979 590 5979 590 5979 612"/>
+<path d="M6213 568 C6213 590 6213 590 6213 612"/>
+<path d="M6564 372 C6564 394 6564 394 6564 416"/>
+<path d="M6564 470 C6564 492 6447 492 6447 514"/>
+<path d="M6564 470 C6564 492 6681 492 6681 514"/>
+<path d="M6447 568 C6447 590 6447 590 6447 612"/>
+<path d="M6681 568 C6681 590 6681 590 6681 612"/>
+<path d="M7090 176 C7090 198 7090 198 7090 220"/>
+<path d="M7090 274 C7090 296 6915 296 6915 318"/>
+<path d="M7090 274 C7090 296 7266 296 7266 318"/>
+<path d="M7266 372 C7266 394 7149 394 7149 416"/>
+<path d="M7266 372 C7266 394 7383 394 7383 416"/>
+<path d="M7149 470 C7149 492 7149 492 7149 514"/>
+<path d="M7383 470 C7383 492 7383 492 7383 514"/>
+<path d="M7383 568 C7383 590 7383 590 7383 612"/>
+<path d="M7792 176 C7792 198 7792 198 7792 220"/>
+<path d="M7792 274 C7792 296 7617 296 7617 318"/>
+<path d="M7792 274 C7792 296 7968 296 7968 318"/>
+<path d="M7968 372 C7968 394 7968 394 7968 416"/>
+<path d="M7968 470 C7968 492 7851 492 7851 514"/>
+<path d="M7968 470 C7968 492 8085 492 8085 514"/>
+<path d="M7851 568 C7851 590 7851 590 7851 612"/>
+<path d="M7851 666 C7851 688 7851 688 7851 710"/>
+<path d="M7851 764 C7851 786 7851 786 7851 808"/>
+<path d="M8085 568 C8085 590 8085 590 8085 612"/>
+<path d="M8085 666 C8085 688 8085 688 8085 710"/>
+<path d="M8085 764 C8085 786 8085 786 8085 808"/>
+<path d="M8436 176 C8436 198 8436 198 8436 220"/>
+<path d="M8436 274 C8436 296 8319 296 8319 318"/>
+<path d="M8436 274 C8436 296 8553 296 8553 318"/>
+<path d="M8553 372 C8553 394 8553 394 8553 416"/>
+<path d="M8553 470 C8553 492 8553 492 8553 514"/>
+<path d="M10585 176 C10585 198 8904 198 8904 220"/>
+<path d="M10585 176 C10585 198 9255 198 9255 220"/>
+<path d="M10585 176 C10585 198 10410 198 10410 220"/>
+<path d="M10585 176 C10585 198 12267 198 12267 220"/>
+<path d="M8904 274 C8904 296 8787 296 8787 318"/>
+<path d="M8904 274 C8904 296 9021 296 9021 318"/>
+<path d="M9021 372 C9021 394 9021 394 9021 416"/>
+<path d="M9021 470 C9021 492 9021 492 9021 514"/>
+<path d="M10410 274 C10410 296 10044 296 10044 318"/>
+<path d="M10410 274 C10410 296 10776 296 10776 318"/>
+<path d="M10044 372 C10044 394 9781 394 9781 416"/>
+<path d="M10044 372 C10044 394 10308 394 10308 416"/>
+<path d="M9781 470 C9781 492 9606 492 9606 514"/>
+<path d="M9781 470 C9781 492 9957 492 9957 514"/>
+<path d="M9606 568 C9606 590 9489 590 9489 612"/>
+<path d="M9606 568 C9606 590 9723 590 9723 612"/>
+<path d="M9957 568 C9957 590 9957 590 9957 612"/>
+<path d="M10308 470 C10308 492 10191 492 10191 514"/>
+<path d="M10308 470 C10308 492 10425 492 10425 514"/>
+<path d="M10191 568 C10191 590 10191 590 10191 612"/>
+<path d="M10425 568 C10425 590 10425 590 10425 612"/>
+<path d="M10776 372 C10776 394 10776 394 10776 416"/>
+<path d="M10776 470 C10776 492 10659 492 10659 514"/>
+<path d="M10776 470 C10776 492 10893 492 10893 514"/>
+<path d="M10659 568 C10659 590 10659 590 10659 612"/>
+<path d="M10893 568 C10893 590 10893 590 10893 612"/>
+<path d="M12267 274 C12267 296 11302 296 11302 318"/>
+<path d="M12267 274 C12267 296 11946 296 11946 318"/>
+<path d="M12267 274 C12267 296 12414 296 12414 318"/>
+<path d="M12267 274 C12267 296 12882 296 12882 318"/>
+<path d="M12267 274 C12267 296 13233 296 13233 318"/>
+<path d="M11302 372 C11302 394 11127 394 11127 416"/>
+<path d="M11302 372 C11302 394 11478 394 11478 416"/>
+<path d="M11127 470 C11127 492 11127 492 11127 514"/>
+<path d="M11478 470 C11478 492 11478 492 11478 514"/>
+<path d="M11478 568 C11478 590 11361 590 11361 612"/>
+<path d="M11478 568 C11478 590 11595 590 11595 612"/>
+<path d="M11946 372 C11946 394 11829 394 11829 416"/>
+<path d="M11946 372 C11946 394 12063 394 12063 416"/>
+<path d="M11829 470 C11829 492 11829 492 11829 514"/>
+<path d="M12063 470 C12063 492 12063 492 12063 514"/>
+<path d="M12414 372 C12414 394 12297 394 12297 416"/>
+<path d="M12414 372 C12414 394 12531 394 12531 416"/>
+<path d="M12297 470 C12297 492 12297 492 12297 514"/>
+<path d="M12531 470 C12531 492 12531 492 12531 514"/>
+<path d="M12882 372 C12882 394 12765 394 12765 416"/>
+<path d="M12882 372 C12882 394 12999 394 12999 416"/>
+<path d="M12765 470 C12765 492 12765 492 12765 514"/>
+<path d="M12999 470 C12999 492 12999 492 12999 514"/>
+<path d="M14607 176 C14607 198 13642 198 13642 220"/>
+<path d="M14607 176 C14607 198 14169 198 14169 220"/>
+<path d="M14607 176 C14607 198 14520 198 14520 220"/>
+<path d="M14607 176 C14607 198 15163 198 15163 220"/>
+<path d="M14607 176 C14607 198 15573 198 15573 220"/>
+<path d="M13642 274 C13642 296 13467 296 13467 318"/>
+<path d="M13642 274 C13642 296 13818 296 13818 318"/>
+<path d="M13818 372 C13818 394 13701 394 13701 416"/>
+<path d="M13818 372 C13818 394 13935 394 13935 416"/>
+<path d="M13935 470 C13935 492 13935 492 13935 514"/>
+<path d="M13935 568 C13935 590 13935 590 13935 612"/>
+<path d="M14520 274 C14520 296 14520 296 14520 318"/>
+<path d="M14520 372 C14520 394 14403 394 14403 416"/>
+<path d="M14520 372 C14520 394 14637 394 14637 416"/>
+<path d="M14403 470 C14403 492 14403 492 14403 514"/>
+<path d="M14637 470 C14637 492 14637 492 14637 514"/>
+<path d="M15163 274 C15163 296 14988 296 14988 318"/>
+<path d="M15163 274 C15163 296 15339 296 15339 318"/>
+<path d="M14988 372 C14988 394 14988 394 14988 416"/>
+<path d="M14988 470 C14988 492 14871 492 14871 514"/>
+<path d="M14988 470 C14988 492 15105 492 15105 514"/>
+<path d="M14871 568 C14871 590 14871 590 14871 612"/>
+<path d="M15105 568 C15105 590 15105 590 15105 612"/>
+<path d="M15339 372 C15339 394 15339 394 15339 416"/>
+<path d="M15339 470 C15339 492 15339 492 15339 514"/>
+<path d="M15339 568 C15339 590 15339 590 15339 612"/>
+<path d="M15573 274 C15573 296 15573 296 15573 318"/>
+<path d="M15573 372 C15573 394 15573 394 15573 416"/>
+<path d="M15573 470 C15573 492 15573 492 15573 514"/>
+<path d="M16509 176 C16509 198 15807 198 15807 220"/>
+<path d="M16509 176 C16509 198 16158 198 16158 220"/>
+<path d="M16509 176 C16509 198 16801 198 16801 220"/>
+<path d="M16509 176 C16509 198 17211 198 17211 220"/>
+<path d="M16158 274 C16158 296 16158 296 16158 318"/>
+<path d="M16158 372 C16158 394 16041 394 16041 416"/>
+<path d="M16158 372 C16158 394 16275 394 16275 416"/>
+<path d="M16041 470 C16041 492 16041 492 16041 514"/>
+<path d="M16275 470 C16275 492 16275 492 16275 514"/>
+<path d="M16801 274 C16801 296 16626 296 16626 318"/>
+<path d="M16801 274 C16801 296 16977 296 16977 318"/>
+<path d="M16626 372 C16626 394 16626 394 16626 416"/>
+<path d="M16626 470 C16626 492 16509 492 16509 514"/>
+<path d="M16626 470 C16626 492 16743 492 16743 514"/>
+<path d="M16509 568 C16509 590 16509 590 16509 612"/>
+<path d="M16743 568 C16743 590 16743 590 16743 612"/>
+<path d="M16977 372 C16977 394 16977 394 16977 416"/>
+<path d="M16977 470 C16977 492 16977 492 16977 514"/>
+<path d="M16977 568 C16977 590 16977 590 16977 612"/>
+<path d="M17211 274 C17211 296 17211 296 17211 318"/>
+<path d="M17211 372 C17211 394 17211 394 17211 416"/>
+<path d="M17211 470 C17211 492 17211 492 17211 514"/>
+<path d="M19390 176 C19390 198 17445 198 17445 220"/>
+<path d="M19390 176 C19390 198 18264 198 18264 220"/>
+<path d="M19390 176 C19390 198 21335 198 21335 220"/>
+<path d="M18264 274 C18264 296 18264 296 18264 318"/>
+<path d="M18264 372 C18264 394 17796 394 17796 416"/>
+<path d="M18264 372 C18264 394 18264 394 18264 416"/>
+<path d="M18264 372 C18264 394 18732 394 18732 416"/>
+<path d="M17796 470 C17796 492 17679 492 17679 514"/>
+<path d="M17796 470 C17796 492 17913 492 17913 514"/>
+<path d="M17679 568 C17679 590 17679 590 17679 612"/>
+<path d="M17913 568 C17913 590 17913 590 17913 612"/>
+<path d="M18264 470 C18264 492 18147 492 18147 514"/>
+<path d="M18264 470 C18264 492 18381 492 18381 514"/>
+<path d="M18147 568 C18147 590 18147 590 18147 612"/>
+<path d="M18381 568 C18381 590 18381 590 18381 612"/>
+<path d="M18381 666 C18381 688 18381 688 18381 710"/>
+<path d="M18732 470 C18732 492 18615 492 18615 514"/>
+<path d="M18732 470 C18732 492 18849 492 18849 514"/>
+<path d="M18615 568 C18615 590 18615 590 18615 612"/>
+<path d="M18849 568 C18849 590 18849 590 18849 612"/>
+<path d="M21335 274 C21335 296 19258 296 19258 318"/>
+<path d="M21335 274 C21335 296 19960 296 19960 318"/>
+<path d="M21335 274 C21335 296 20662 296 20662 318"/>
+<path d="M21335 274 C21335 296 21364 296 21364 318"/>
+<path d="M21335 274 C21335 296 22008 296 22008 318"/>
+<path d="M21335 274 C21335 296 22476 296 22476 318"/>
+<path d="M21335 274 C21335 296 22944 296 22944 318"/>
+<path d="M21335 274 C21335 296 23412 296 23412 318"/>
+<path d="M19258 372 C19258 394 19083 394 19083 416"/>
+<path d="M19258 372 C19258 394 19434 394 19434 416"/>
+<path d="M19083 470 C19083 492 19083 492 19083 514"/>
+<path d="M19434 470 C19434 492 19434 492 19434 514"/>
+<path d="M19434 568 C19434 590 19317 590 19317 612"/>
+<path d="M19434 568 C19434 590 19551 590 19551 612"/>
+<path d="M19960 372 C19960 394 19785 394 19785 416"/>
+<path d="M19960 372 C19960 394 20136 394 20136 416"/>
+<path d="M19785 470 C19785 492 19785 492 19785 514"/>
+<path d="M20136 470 C20136 492 20136 492 20136 514"/>
+<path d="M20136 568 C20136 590 20019 590 20019 612"/>
+<path d="M20136 568 C20136 590 20253 590 20253 612"/>
+<path d="M20253 666 C20253 688 20253 688 20253 710"/>
+<path d="M20662 372 C20662 394 20487 394 20487 416"/>
+<path d="M20662 372 C20662 394 20838 394 20838 416"/>
+<path d="M20487 470 C20487 492 20487 492 20487 514"/>
+<path d="M20838 470 C20838 492 20838 492 20838 514"/>
+<path d="M20838 568 C20838 590 20721 590 20721 612"/>
+<path d="M20838 568 C20838 590 20955 590 20955 612"/>
+<path d="M21364 372 C21364 394 21189 394 21189 416"/>
+<path d="M21364 372 C21364 394 21540 394 21540 416"/>
+<path d="M21189 470 C21189 492 21189 492 21189 514"/>
+<path d="M21540 470 C21540 492 21540 492 21540 514"/>
+<path d="M21540 568 C21540 590 21423 590 21423 612"/>
+<path d="M21540 568 C21540 590 21657 590 21657 612"/>
+<path d="M22008 372 C22008 394 21891 394 21891 416"/>
+<path d="M22008 372 C22008 394 22125 394 22125 416"/>
+<path d="M21891 470 C21891 492 21891 492 21891 514"/>
+<path d="M22125 470 C22125 492 22125 492 22125 514"/>
+<path d="M22476 372 C22476 394 22359 394 22359 416"/>
+<path d="M22476 372 C22476 394 22593 394 22593 416"/>
+<path d="M22359 470 C22359 492 22359 492 22359 514"/>
+<path d="M22593 470 C22593 492 22593 492 22593 514"/>
+<path d="M22944 372 C22944 394 22827 394 22827 416"/>
+<path d="M22944 372 C22944 394 23061 394 23061 416"/>
+<path d="M22827 470 C22827 492 22827 492 22827 514"/>
+<path d="M23061 470 C23061 492 23061 492 23061 514"/>
+<path d="M23412 372 C23412 394 23295 394 23295 416"/>
+<path d="M23412 372 C23412 394 23529 394 23529 416"/>
+<path d="M23295 470 C23295 492 23295 492 23295 514"/>
+<path d="M23529 470 C23529 492 23529 492 23529 514"/>
+</g>
+<g class="graph-node" data-node="n1" data-x="9759" data-y="24" tabindex="0" role="button" transform="translate(9654 24)"><title>#1 File</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#1</tspan> File</text><text class="node-detail" x="10" y="41">1:1 – 38:1</text></g>
+<g class="graph-node" data-node="n2" data-x="129" data-y="122" tabindex="0" role="button" transform="translate(24 122)"><title>#2 Package</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#2</tspan> Package</text><text class="node-detail" x="10" y="41">1:1 – 1:13</text></g>
+<g class="graph-node terminal" data-node="n3" data-x="129" data-y="220" tabindex="0" role="button" transform="translate(24 220)"><title>#3 Identifier · demo</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#3</tspan> Identifier</text><text class="node-detail" x="10" y="41">demo</text></g>
+<g class="graph-node" data-node="n4" data-x="860" data-y="122" tabindex="0" role="button" transform="translate(755 122)"><title>#4 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#4</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">3:1 – 7:2</text></g>
+<g class="graph-node" data-node="n5" data-x="860" data-y="220" tabindex="0" role="button" transform="translate(755 220)"><title>#5 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#5</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">3:6 – 7:2</text></g>
+<g class="graph-node terminal" data-node="n6" data-x="363" data-y="318" tabindex="0" role="button" transform="translate(258 318)"><title>#6 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#6</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node" data-node="n7" data-x="1357" data-y="318" tabindex="0" role="button" transform="translate(1252 318)"><title>#7 StructType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#7</tspan> StructType</text><text class="node-detail" x="10" y="41">3:13 – 7:2</text></g>
+<g class="graph-node" data-node="n8" data-x="831" data-y="416" tabindex="0" role="button" transform="translate(726 416)"><title>#8 Field</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#8</tspan> Field</text><text class="node-detail" x="10" y="41">4:5 – 4:30</text></g>
+<g class="graph-node" data-node="n9" data-x="597" data-y="514" tabindex="0" role="button" transform="translate(492 514)"><title>#9 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#9</tspan> Names</text><text class="node-detail" x="10" y="41">4:5 – 4:9</text></g>
+<g class="graph-node terminal" data-node="n10" data-x="597" data-y="612" tabindex="0" role="button" transform="translate(492 612)"><title>#10 Identifier · Name</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#10</tspan> Identifier</text><text class="node-detail" x="10" y="41">Name</text></g>
+<g class="graph-node" data-node="n11" data-x="831" data-y="514" tabindex="0" role="button" transform="translate(726 514)"><title>#11 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#11</tspan> NamedType</text><text class="node-detail" x="10" y="41">4:10 – 4:16</text></g>
+<g class="graph-node terminal" data-node="n12" data-x="831" data-y="612" tabindex="0" role="button" transform="translate(726 612)"><title>#12 Identifier · string</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#12</tspan> Identifier</text><text class="node-detail" x="10" y="41">string</text></g>
+<g class="graph-node" data-node="n13" data-x="1065" data-y="514" tabindex="0" role="button" transform="translate(960 514)"><title>#13 StructTag</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#13</tspan> StructTag</text><text class="node-detail" x="10" y="41">4:17 – 4:30</text></g>
+<g class="graph-node terminal" data-node="n14" data-x="1065" data-y="612" tabindex="0" role="button" transform="translate(960 612)"><title>#14 RawStringLiteral · `json:"name"`</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#14</tspan> RawStringLiteral</text><text class="node-detail" x="10" y="41">`json:"name"`</text></g>
+<g class="graph-node" data-node="n15" data-x="1416" data-y="416" tabindex="0" role="button" transform="translate(1311 416)"><title>#15 Field</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#15</tspan> Field</text><text class="node-detail" x="10" y="41">5:5 – 5:14</text></g>
+<g class="graph-node" data-node="n16" data-x="1299" data-y="514" tabindex="0" role="button" transform="translate(1194 514)"><title>#16 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#16</tspan> Names</text><text class="node-detail" x="10" y="41">5:5 – 5:10</text></g>
+<g class="graph-node terminal" data-node="n17" data-x="1299" data-y="612" tabindex="0" role="button" transform="translate(1194 612)"><title>#17 Identifier · Count</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#17</tspan> Identifier</text><text class="node-detail" x="10" y="41">Count</text></g>
+<g class="graph-node" data-node="n18" data-x="1533" data-y="514" tabindex="0" role="button" transform="translate(1428 514)"><title>#18 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#18</tspan> NamedType</text><text class="node-detail" x="10" y="41">5:11 – 5:14</text></g>
+<g class="graph-node terminal" data-node="n19" data-x="1533" data-y="612" tabindex="0" role="button" transform="translate(1428 612)"><title>#19 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#19</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n20" data-x="1884" data-y="416" tabindex="0" role="button" transform="translate(1779 416)"><title>#20 Field</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#20</tspan> Field</text><text class="node-detail" x="10" y="41">6:5 – 6:17</text></g>
+<g class="graph-node" data-node="n21" data-x="1767" data-y="514" tabindex="0" role="button" transform="translate(1662 514)"><title>#21 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#21</tspan> Names</text><text class="node-detail" x="10" y="41">6:5 – 6:9</text></g>
+<g class="graph-node terminal" data-node="n22" data-x="1767" data-y="612" tabindex="0" role="button" transform="translate(1662 612)"><title>#22 Identifier · Next</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#22</tspan> Identifier</text><text class="node-detail" x="10" y="41">Next</text></g>
+<g class="graph-node" data-node="n23" data-x="2001" data-y="514" tabindex="0" role="button" transform="translate(1896 514)"><title>#23 PointerType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#23</tspan> PointerType</text><text class="node-detail" x="10" y="41">6:10 – 6:17</text></g>
+<g class="graph-node" data-node="n24" data-x="2001" data-y="612" tabindex="0" role="button" transform="translate(1896 612)"><title>#24 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#24</tspan> NamedType</text><text class="node-detail" x="10" y="41">6:11 – 6:17</text></g>
+<g class="graph-node terminal" data-node="n25" data-x="2001" data-y="710" tabindex="0" role="button" transform="translate(1896 710)"><title>#25 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#25</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node" data-node="n26" data-x="2352" data-y="122" tabindex="0" role="button" transform="translate(2247 122)"><title>#26 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#26</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">8:1 – 8:20</text></g>
+<g class="graph-node" data-node="n27" data-x="2352" data-y="220" tabindex="0" role="button" transform="translate(2247 220)"><title>#27 TypeAlias</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#27</tspan> TypeAlias</text><text class="node-detail" x="10" y="41">8:6 – 8:20</text></g>
+<g class="graph-node terminal" data-node="n28" data-x="2235" data-y="318" tabindex="0" role="button" transform="translate(2130 318)"><title>#28 Identifier · Alias</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#28</tspan> Identifier</text><text class="node-detail" x="10" y="41">Alias</text></g>
+<g class="graph-node" data-node="n29" data-x="2469" data-y="318" tabindex="0" role="button" transform="translate(2364 318)"><title>#29 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#29</tspan> NamedType</text><text class="node-detail" x="10" y="41">8:14 – 8:20</text></g>
+<g class="graph-node terminal" data-node="n30" data-x="2469" data-y="416" tabindex="0" role="button" transform="translate(2364 416)"><title>#30 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#30</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node" data-node="n31" data-x="2820" data-y="122" tabindex="0" role="button" transform="translate(2715 122)"><title>#31 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#31</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">9:1 – 9:20</text></g>
+<g class="graph-node" data-node="n32" data-x="2820" data-y="220" tabindex="0" role="button" transform="translate(2715 220)"><title>#32 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#32</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">9:6 – 9:20</text></g>
+<g class="graph-node terminal" data-node="n33" data-x="2703" data-y="318" tabindex="0" role="button" transform="translate(2598 318)"><title>#33 Identifier · Distinct</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#33</tspan> Identifier</text><text class="node-detail" x="10" y="41">Distinct</text></g>
+<g class="graph-node" data-node="n34" data-x="2937" data-y="318" tabindex="0" role="button" transform="translate(2832 318)"><title>#34 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#34</tspan> NamedType</text><text class="node-detail" x="10" y="41">9:15 – 9:20</text></g>
+<g class="graph-node terminal" data-node="n35" data-x="2937" data-y="416" tabindex="0" role="button" transform="translate(2832 416)"><title>#35 Identifier · Alias</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#35</tspan> Identifier</text><text class="node-detail" x="10" y="41">Alias</text></g>
+<g class="graph-node" data-node="n36" data-x="3463" data-y="122" tabindex="0" role="button" transform="translate(3358 122)"><title>#36 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#36</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">10:1 – 10:60</text></g>
+<g class="graph-node" data-node="n37" data-x="3463" data-y="220" tabindex="0" role="button" transform="translate(3358 220)"><title>#37 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#37</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">10:6 – 10:60</text></g>
+<g class="graph-node terminal" data-node="n38" data-x="3171" data-y="318" tabindex="0" role="button" transform="translate(3066 318)"><title>#38 Identifier · Reader</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#38</tspan> Identifier</text><text class="node-detail" x="10" y="41">Reader</text></g>
+<g class="graph-node" data-node="n39" data-x="3756" data-y="318" tabindex="0" role="button" transform="translate(3651 318)"><title>#39 InterfaceType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#39</tspan> InterfaceType</text><text class="node-detail" x="10" y="41">10:13 – 10:60</text></g>
+<g class="graph-node" data-node="n40" data-x="3756" data-y="416" tabindex="0" role="button" transform="translate(3651 416)"><title>#40 InterfaceMethod</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#40</tspan> InterfaceMethod</text><text class="node-detail" x="10" y="41">10:25 – 10:58</text></g>
+<g class="graph-node terminal" data-node="n41" data-x="3405" data-y="514" tabindex="0" role="button" transform="translate(3300 514)"><title>#41 Identifier · Read</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#41</tspan> Identifier</text><text class="node-detail" x="10" y="41">Read</text></g>
+<g class="graph-node" data-node="n42" data-x="4107" data-y="514" tabindex="0" role="button" transform="translate(4002 514)"><title>#42 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#42</tspan> Signature</text><text class="node-detail" x="10" y="41">10:29 – 10:58</text></g>
+<g class="graph-node" data-node="n43" data-x="3756" data-y="612" tabindex="0" role="button" transform="translate(3651 612)"><title>#43 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#43</tspan> Parameters</text><text class="node-detail" x="10" y="41">10:29 – 10:39</text></g>
+<g class="graph-node" data-node="n44" data-x="3756" data-y="710" tabindex="0" role="button" transform="translate(3651 710)"><title>#44 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#44</tspan> Parameter</text><text class="node-detail" x="10" y="41">10:30 – 10:38</text></g>
+<g class="graph-node" data-node="n45" data-x="3639" data-y="808" tabindex="0" role="button" transform="translate(3534 808)"><title>#45 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#45</tspan> Names</text><text class="node-detail" x="10" y="41">10:30 – 10:31</text></g>
+<g class="graph-node terminal" data-node="n46" data-x="3639" data-y="906" tabindex="0" role="button" transform="translate(3534 906)"><title>#46 Identifier · p</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#46</tspan> Identifier</text><text class="node-detail" x="10" y="41">p</text></g>
+<g class="graph-node" data-node="n47" data-x="3873" data-y="808" tabindex="0" role="button" transform="translate(3768 808)"><title>#47 SliceType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#47</tspan> SliceType</text><text class="node-detail" x="10" y="41">10:32 – 10:38</text></g>
+<g class="graph-node" data-node="n48" data-x="3873" data-y="906" tabindex="0" role="button" transform="translate(3768 906)"><title>#48 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#48</tspan> NamedType</text><text class="node-detail" x="10" y="41">10:34 – 10:38</text></g>
+<g class="graph-node terminal" data-node="n49" data-x="3873" data-y="1004" tabindex="0" role="button" transform="translate(3768 1004)"><title>#49 Identifier · byte</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#49</tspan> Identifier</text><text class="node-detail" x="10" y="41">byte</text></g>
+<g class="graph-node" data-node="n50" data-x="4458" data-y="612" tabindex="0" role="button" transform="translate(4353 612)"><title>#50 Results</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#50</tspan> Results</text><text class="node-detail" x="10" y="41">10:40 – 10:58</text></g>
+<g class="graph-node" data-node="n51" data-x="4224" data-y="710" tabindex="0" role="button" transform="translate(4119 710)"><title>#51 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#51</tspan> Parameter</text><text class="node-detail" x="10" y="41">10:41 – 10:46</text></g>
+<g class="graph-node" data-node="n52" data-x="4107" data-y="808" tabindex="0" role="button" transform="translate(4002 808)"><title>#52 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#52</tspan> Names</text><text class="node-detail" x="10" y="41">10:41 – 10:42</text></g>
+<g class="graph-node terminal" data-node="n53" data-x="4107" data-y="906" tabindex="0" role="button" transform="translate(4002 906)"><title>#53 Identifier · n</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#53</tspan> Identifier</text><text class="node-detail" x="10" y="41">n</text></g>
+<g class="graph-node" data-node="n54" data-x="4341" data-y="808" tabindex="0" role="button" transform="translate(4236 808)"><title>#54 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#54</tspan> NamedType</text><text class="node-detail" x="10" y="41">10:43 – 10:46</text></g>
+<g class="graph-node terminal" data-node="n55" data-x="4341" data-y="906" tabindex="0" role="button" transform="translate(4236 906)"><title>#55 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#55</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n56" data-x="4692" data-y="710" tabindex="0" role="button" transform="translate(4587 710)"><title>#56 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#56</tspan> Parameter</text><text class="node-detail" x="10" y="41">10:48 – 10:57</text></g>
+<g class="graph-node" data-node="n57" data-x="4575" data-y="808" tabindex="0" role="button" transform="translate(4470 808)"><title>#57 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#57</tspan> Names</text><text class="node-detail" x="10" y="41">10:48 – 10:51</text></g>
+<g class="graph-node terminal" data-node="n58" data-x="4575" data-y="906" tabindex="0" role="button" transform="translate(4470 906)"><title>#58 Identifier · err</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#58</tspan> Identifier</text><text class="node-detail" x="10" y="41">err</text></g>
+<g class="graph-node" data-node="n59" data-x="4809" data-y="808" tabindex="0" role="button" transform="translate(4704 808)"><title>#59 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#59</tspan> NamedType</text><text class="node-detail" x="10" y="41">10:52 – 10:57</text></g>
+<g class="graph-node terminal" data-node="n60" data-x="4809" data-y="906" tabindex="0" role="button" transform="translate(4704 906)"><title>#60 Identifier · error</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#60</tspan> Identifier</text><text class="node-detail" x="10" y="41">error</text></g>
+<g class="graph-node" data-node="n61" data-x="5218" data-y="122" tabindex="0" role="button" transform="translate(5113 122)"><title>#61 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#61</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">11:1 – 11:20</text></g>
+<g class="graph-node" data-node="n62" data-x="5218" data-y="220" tabindex="0" role="button" transform="translate(5113 220)"><title>#62 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#62</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">11:6 – 11:20</text></g>
+<g class="graph-node terminal" data-node="n63" data-x="5043" data-y="318" tabindex="0" role="button" transform="translate(4938 318)"><title>#63 Identifier · Buffer</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#63</tspan> Identifier</text><text class="node-detail" x="10" y="41">Buffer</text></g>
+<g class="graph-node" data-node="n64" data-x="5394" data-y="318" tabindex="0" role="button" transform="translate(5289 318)"><title>#64 ArrayType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#64</tspan> ArrayType</text><text class="node-detail" x="10" y="41">11:13 – 11:20</text></g>
+<g class="graph-node terminal" data-node="n65" data-x="5277" data-y="416" tabindex="0" role="button" transform="translate(5172 416)"><title>#65 DecimalLiteral · 3</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#65</tspan> DecimalLiteral</text><text class="node-detail" x="10" y="41">3</text></g>
+<g class="graph-node" data-node="n66" data-x="5511" data-y="416" tabindex="0" role="button" transform="translate(5406 416)"><title>#66 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#66</tspan> NamedType</text><text class="node-detail" x="10" y="41">11:16 – 11:20</text></g>
+<g class="graph-node terminal" data-node="n67" data-x="5511" data-y="514" tabindex="0" role="button" transform="translate(5406 514)"><title>#67 Identifier · byte</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#67</tspan> Identifier</text><text class="node-detail" x="10" y="41">byte</text></g>
+<g class="graph-node" data-node="n68" data-x="6154" data-y="122" tabindex="0" role="button" transform="translate(6049 122)"><title>#68 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#68</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">12:1 – 12:38</text></g>
+<g class="graph-node" data-node="n69" data-x="6154" data-y="220" tabindex="0" role="button" transform="translate(6049 220)"><title>#69 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#69</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">12:6 – 12:38</text></g>
+<g class="graph-node terminal" data-node="n70" data-x="5745" data-y="318" tabindex="0" role="button" transform="translate(5640 318)"><title>#70 Identifier · Packet</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#70</tspan> Identifier</text><text class="node-detail" x="10" y="41">Packet</text></g>
+<g class="graph-node" data-node="n71" data-x="6096" data-y="318" tabindex="0" role="button" transform="translate(5991 318)"><title>#71 TypeParameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#71</tspan> TypeParameters</text><text class="node-detail" x="10" y="41">12:12 – 12:19</text></g>
+<g class="graph-node" data-node="n72" data-x="6096" data-y="416" tabindex="0" role="button" transform="translate(5991 416)"><title>#72 TypeParameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#72</tspan> TypeParameter</text><text class="node-detail" x="10" y="41">12:13 – 12:18</text></g>
+<g class="graph-node" data-node="n73" data-x="5979" data-y="514" tabindex="0" role="button" transform="translate(5874 514)"><title>#73 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#73</tspan> Names</text><text class="node-detail" x="10" y="41">12:13 – 12:14</text></g>
+<g class="graph-node terminal" data-node="n74" data-x="5979" data-y="612" tabindex="0" role="button" transform="translate(5874 612)"><title>#74 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#74</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node" data-node="n75" data-x="6213" data-y="514" tabindex="0" role="button" transform="translate(6108 514)"><title>#75 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#75</tspan> NamedType</text><text class="node-detail" x="10" y="41">12:15 – 12:18</text></g>
+<g class="graph-node terminal" data-node="n76" data-x="6213" data-y="612" tabindex="0" role="button" transform="translate(6108 612)"><title>#76 Identifier · any</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#76</tspan> Identifier</text><text class="node-detail" x="10" y="41">any</text></g>
+<g class="graph-node" data-node="n77" data-x="6564" data-y="318" tabindex="0" role="button" transform="translate(6459 318)"><title>#77 StructType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#77</tspan> StructType</text><text class="node-detail" x="10" y="41">12:20 – 12:38</text></g>
+<g class="graph-node" data-node="n78" data-x="6564" data-y="416" tabindex="0" role="button" transform="translate(6459 416)"><title>#78 Field</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#78</tspan> Field</text><text class="node-detail" x="10" y="41">12:29 – 12:36</text></g>
+<g class="graph-node" data-node="n79" data-x="6447" data-y="514" tabindex="0" role="button" transform="translate(6342 514)"><title>#79 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#79</tspan> Names</text><text class="node-detail" x="10" y="41">12:29 – 12:34</text></g>
+<g class="graph-node terminal" data-node="n80" data-x="6447" data-y="612" tabindex="0" role="button" transform="translate(6342 612)"><title>#80 Identifier · Value</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#80</tspan> Identifier</text><text class="node-detail" x="10" y="41">Value</text></g>
+<g class="graph-node" data-node="n81" data-x="6681" data-y="514" tabindex="0" role="button" transform="translate(6576 514)"><title>#81 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#81</tspan> NamedType</text><text class="node-detail" x="10" y="41">12:35 – 12:36</text></g>
+<g class="graph-node terminal" data-node="n82" data-x="6681" data-y="612" tabindex="0" role="button" transform="translate(6576 612)"><title>#82 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#82</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node" data-node="n83" data-x="7090" data-y="122" tabindex="0" role="button" transform="translate(6985 122)"><title>#83 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#83</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">13:1 – 13:33</text></g>
+<g class="graph-node" data-node="n84" data-x="7090" data-y="220" tabindex="0" role="button" transform="translate(6985 220)"><title>#84 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#84</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">13:6 – 13:33</text></g>
+<g class="graph-node terminal" data-node="n85" data-x="6915" data-y="318" tabindex="0" role="button" transform="translate(6810 318)"><title>#85 Identifier · Registry</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#85</tspan> Identifier</text><text class="node-detail" x="10" y="41">Registry</text></g>
+<g class="graph-node" data-node="n86" data-x="7266" data-y="318" tabindex="0" role="button" transform="translate(7161 318)"><title>#86 MapType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#86</tspan> MapType</text><text class="node-detail" x="10" y="41">13:15 – 13:33</text></g>
+<g class="graph-node" data-node="n87" data-x="7149" data-y="416" tabindex="0" role="button" transform="translate(7044 416)"><title>#87 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#87</tspan> NamedType</text><text class="node-detail" x="10" y="41">13:19 – 13:25</text></g>
+<g class="graph-node terminal" data-node="n88" data-x="7149" data-y="514" tabindex="0" role="button" transform="translate(7044 514)"><title>#88 Identifier · string</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#88</tspan> Identifier</text><text class="node-detail" x="10" y="41">string</text></g>
+<g class="graph-node" data-node="n89" data-x="7383" data-y="416" tabindex="0" role="button" transform="translate(7278 416)"><title>#89 PointerType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#89</tspan> PointerType</text><text class="node-detail" x="10" y="41">13:26 – 13:33</text></g>
+<g class="graph-node" data-node="n90" data-x="7383" data-y="514" tabindex="0" role="button" transform="translate(7278 514)"><title>#90 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#90</tspan> NamedType</text><text class="node-detail" x="10" y="41">13:27 – 13:33</text></g>
+<g class="graph-node terminal" data-node="n91" data-x="7383" data-y="612" tabindex="0" role="button" transform="translate(7278 612)"><title>#91 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#91</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node" data-node="n92" data-x="7792" data-y="122" tabindex="0" role="button" transform="translate(7687 122)"><title>#92 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#92</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">14:1 – 14:31</text></g>
+<g class="graph-node" data-node="n93" data-x="7792" data-y="220" tabindex="0" role="button" transform="translate(7687 220)"><title>#93 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#93</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">14:6 – 14:31</text></g>
+<g class="graph-node terminal" data-node="n94" data-x="7617" data-y="318" tabindex="0" role="button" transform="translate(7512 318)"><title>#94 Identifier · Callback</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#94</tspan> Identifier</text><text class="node-detail" x="10" y="41">Callback</text></g>
+<g class="graph-node" data-node="n95" data-x="7968" data-y="318" tabindex="0" role="button" transform="translate(7863 318)"><title>#95 FunctionType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#95</tspan> FunctionType</text><text class="node-detail" x="10" y="41">14:15 – 14:31</text></g>
+<g class="graph-node" data-node="n96" data-x="7968" data-y="416" tabindex="0" role="button" transform="translate(7863 416)"><title>#96 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#96</tspan> Signature</text><text class="node-detail" x="10" y="41">14:19 – 14:31</text></g>
+<g class="graph-node" data-node="n97" data-x="7851" data-y="514" tabindex="0" role="button" transform="translate(7746 514)"><title>#97 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#97</tspan> Parameters</text><text class="node-detail" x="10" y="41">14:19 – 14:24</text></g>
+<g class="graph-node" data-node="n98" data-x="7851" data-y="612" tabindex="0" role="button" transform="translate(7746 612)"><title>#98 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#98</tspan> Parameter</text><text class="node-detail" x="10" y="41">14:20 – 14:23</text></g>
+<g class="graph-node" data-node="n99" data-x="7851" data-y="710" tabindex="0" role="button" transform="translate(7746 710)"><title>#99 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#99</tspan> NamedType</text><text class="node-detail" x="10" y="41">14:20 – 14:23</text></g>
+<g class="graph-node terminal" data-node="n100" data-x="7851" data-y="808" tabindex="0" role="button" transform="translate(7746 808)"><title>#100 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#100</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n101" data-x="8085" data-y="514" tabindex="0" role="button" transform="translate(7980 514)"><title>#101 Results</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#101</tspan> Results</text><text class="node-detail" x="10" y="41">14:25 – 14:31</text></g>
+<g class="graph-node" data-node="n102" data-x="8085" data-y="612" tabindex="0" role="button" transform="translate(7980 612)"><title>#102 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#102</tspan> Parameter</text><text class="node-detail" x="10" y="41">14:25 – 14:31</text></g>
+<g class="graph-node" data-node="n103" data-x="8085" data-y="710" tabindex="0" role="button" transform="translate(7980 710)"><title>#103 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#103</tspan> NamedType</text><text class="node-detail" x="10" y="41">14:25 – 14:31</text></g>
+<g class="graph-node terminal" data-node="n104" data-x="8085" data-y="808" tabindex="0" role="button" transform="translate(7980 808)"><title>#104 Identifier · string</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#104</tspan> Identifier</text><text class="node-detail" x="10" y="41">string</text></g>
+<g class="graph-node" data-node="n105" data-x="8436" data-y="122" tabindex="0" role="button" transform="translate(8331 122)"><title>#105 TypeDeclaration</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#105</tspan> TypeDeclaration</text><text class="node-detail" x="10" y="41">15:1 – 15:25</text></g>
+<g class="graph-node" data-node="n106" data-x="8436" data-y="220" tabindex="0" role="button" transform="translate(8331 220)"><title>#106 TypeSpec</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#106</tspan> TypeSpec</text><text class="node-detail" x="10" y="41">15:6 – 15:25</text></g>
+<g class="graph-node terminal" data-node="n107" data-x="8319" data-y="318" tabindex="0" role="button" transform="translate(8214 318)"><title>#107 Identifier · Queue</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#107</tspan> Identifier</text><text class="node-detail" x="10" y="41">Queue</text></g>
+<g class="graph-node" data-node="n108" data-x="8553" data-y="318" tabindex="0" role="button" transform="translate(8448 318)"><title>#108 ChannelType · chan&lt;-</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#108</tspan> ChannelType</text><text class="node-detail" x="10" y="41">chan&lt;-</text></g>
+<g class="graph-node" data-node="n109" data-x="8553" data-y="416" tabindex="0" role="button" transform="translate(8448 416)"><title>#109 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#109</tspan> NamedType</text><text class="node-detail" x="10" y="41">15:19 – 15:25</text></g>
+<g class="graph-node terminal" data-node="n110" data-x="8553" data-y="514" tabindex="0" role="button" transform="translate(8448 514)"><title>#110 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#110</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node" data-node="n111" data-x="10585" data-y="122" tabindex="0" role="button" transform="translate(10480 122)"><title>#111 Method</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#111</tspan> Method</text><text class="node-detail" x="10" y="41">17:1 – 23:2</text></g>
+<g class="graph-node" data-node="n112" data-x="8904" data-y="220" tabindex="0" role="button" transform="translate(8799 220)"><title>#112 Receiver</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#112</tspan> Receiver</text><text class="node-detail" x="10" y="41">17:6 – 17:17</text></g>
+<g class="graph-node terminal" data-node="n113" data-x="8787" data-y="318" tabindex="0" role="button" transform="translate(8682 318)"><title>#113 Identifier · r</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#113</tspan> Identifier</text><text class="node-detail" x="10" y="41">r</text></g>
+<g class="graph-node" data-node="n114" data-x="9021" data-y="318" tabindex="0" role="button" transform="translate(8916 318)"><title>#114 PointerType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#114</tspan> PointerType</text><text class="node-detail" x="10" y="41">17:9 – 17:16</text></g>
+<g class="graph-node" data-node="n115" data-x="9021" data-y="416" tabindex="0" role="button" transform="translate(8916 416)"><title>#115 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#115</tspan> NamedType</text><text class="node-detail" x="10" y="41">17:10 – 17:16</text></g>
+<g class="graph-node terminal" data-node="n116" data-x="9021" data-y="514" tabindex="0" role="button" transform="translate(8916 514)"><title>#116 Identifier · Record</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#116</tspan> Identifier</text><text class="node-detail" x="10" y="41">Record</text></g>
+<g class="graph-node terminal" data-node="n117" data-x="9255" data-y="220" tabindex="0" role="button" transform="translate(9150 220)"><title>#117 Identifier · Update</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#117</tspan> Identifier</text><text class="node-detail" x="10" y="41">Update</text></g>
+<g class="graph-node" data-node="n118" data-x="10410" data-y="220" tabindex="0" role="button" transform="translate(10305 220)"><title>#118 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#118</tspan> Signature</text><text class="node-detail" x="10" y="41">17:24 – 17:60</text></g>
+<g class="graph-node" data-node="n119" data-x="10044" data-y="318" tabindex="0" role="button" transform="translate(9939 318)"><title>#119 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#119</tspan> Parameters</text><text class="node-detail" x="10" y="41">17:24 – 17:50</text></g>
+<g class="graph-node" data-node="n120" data-x="9781" data-y="416" tabindex="0" role="button" transform="translate(9676 416)"><title>#120 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#120</tspan> Parameter</text><text class="node-detail" x="10" y="41">17:25 – 17:33</text></g>
+<g class="graph-node" data-node="n121" data-x="9606" data-y="514" tabindex="0" role="button" transform="translate(9501 514)"><title>#121 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#121</tspan> Names</text><text class="node-detail" x="10" y="41">17:25 – 17:29</text></g>
+<g class="graph-node terminal" data-node="n122" data-x="9489" data-y="612" tabindex="0" role="button" transform="translate(9384 612)"><title>#122 Identifier · x</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#122</tspan> Identifier</text><text class="node-detail" x="10" y="41">x</text></g>
+<g class="graph-node terminal" data-node="n123" data-x="9723" data-y="612" tabindex="0" role="button" transform="translate(9618 612)"><title>#123 Identifier · y</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#123</tspan> Identifier</text><text class="node-detail" x="10" y="41">y</text></g>
+<g class="graph-node" data-node="n124" data-x="9957" data-y="514" tabindex="0" role="button" transform="translate(9852 514)"><title>#124 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#124</tspan> NamedType</text><text class="node-detail" x="10" y="41">17:30 – 17:33</text></g>
+<g class="graph-node terminal" data-node="n125" data-x="9957" data-y="612" tabindex="0" role="button" transform="translate(9852 612)"><title>#125 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#125</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n126" data-x="10308" data-y="416" tabindex="0" role="button" transform="translate(10203 416)"><title>#126 VariadicParameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#126</tspan> VariadicParameter</text><text class="node-detail" x="10" y="41">17:35 – 17:49</text></g>
+<g class="graph-node" data-node="n127" data-x="10191" data-y="514" tabindex="0" role="button" transform="translate(10086 514)"><title>#127 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#127</tspan> Names</text><text class="node-detail" x="10" y="41">17:35 – 17:39</text></g>
+<g class="graph-node terminal" data-node="n128" data-x="10191" data-y="612" tabindex="0" role="button" transform="translate(10086 612)"><title>#128 Identifier · tags</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#128</tspan> Identifier</text><text class="node-detail" x="10" y="41">tags</text></g>
+<g class="graph-node" data-node="n129" data-x="10425" data-y="514" tabindex="0" role="button" transform="translate(10320 514)"><title>#129 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#129</tspan> NamedType</text><text class="node-detail" x="10" y="41">17:43 – 17:49</text></g>
+<g class="graph-node terminal" data-node="n130" data-x="10425" data-y="612" tabindex="0" role="button" transform="translate(10320 612)"><title>#130 Identifier · string</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#130</tspan> Identifier</text><text class="node-detail" x="10" y="41">string</text></g>
+<g class="graph-node" data-node="n131" data-x="10776" data-y="318" tabindex="0" role="button" transform="translate(10671 318)"><title>#131 Results</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#131</tspan> Results</text><text class="node-detail" x="10" y="41">17:51 – 17:60</text></g>
+<g class="graph-node" data-node="n132" data-x="10776" data-y="416" tabindex="0" role="button" transform="translate(10671 416)"><title>#132 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#132</tspan> Parameter</text><text class="node-detail" x="10" y="41">17:52 – 17:59</text></g>
+<g class="graph-node" data-node="n133" data-x="10659" data-y="514" tabindex="0" role="button" transform="translate(10554 514)"><title>#133 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#133</tspan> Names</text><text class="node-detail" x="10" y="41">17:52 – 17:55</text></g>
+<g class="graph-node terminal" data-node="n134" data-x="10659" data-y="612" tabindex="0" role="button" transform="translate(10554 612)"><title>#134 Identifier · old</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#134</tspan> Identifier</text><text class="node-detail" x="10" y="41">old</text></g>
+<g class="graph-node" data-node="n135" data-x="10893" data-y="514" tabindex="0" role="button" transform="translate(10788 514)"><title>#135 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#135</tspan> NamedType</text><text class="node-detail" x="10" y="41">17:56 – 17:59</text></g>
+<g class="graph-node terminal" data-node="n136" data-x="10893" data-y="612" tabindex="0" role="button" transform="translate(10788 612)"><title>#136 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#136</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n137" data-x="12267" data-y="220" tabindex="0" role="button" transform="translate(12162 220)"><title>#137 Block</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#137</tspan> Block</text><text class="node-detail" x="10" y="41">17:61 – 23:2</text></g>
+<g class="graph-node" data-node="n138" data-x="11302" data-y="318" tabindex="0" role="button" transform="translate(11197 318)"><title>#138 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#138</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n139" data-x="11127" data-y="416" tabindex="0" role="button" transform="translate(11022 416)"><title>#139 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#139</tspan> Targets</text><text class="node-detail" x="10" y="41">18:5 – 18:8</text></g>
+<g class="graph-node terminal" data-node="n140" data-x="11127" data-y="514" tabindex="0" role="button" transform="translate(11022 514)"><title>#140 Identifier · old</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#140</tspan> Identifier</text><text class="node-detail" x="10" y="41">old</text></g>
+<g class="graph-node" data-node="n141" data-x="11478" data-y="416" tabindex="0" role="button" transform="translate(11373 416)"><title>#141 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#141</tspan> Values</text><text class="node-detail" x="10" y="41">18:11 – 18:18</text></g>
+<g class="graph-node" data-node="n142" data-x="11478" data-y="514" tabindex="0" role="button" transform="translate(11373 514)"><title>#142 Selector</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#142</tspan> Selector</text><text class="node-detail" x="10" y="41">18:11 – 18:18</text></g>
+<g class="graph-node terminal" data-node="n143" data-x="11361" data-y="612" tabindex="0" role="button" transform="translate(11256 612)"><title>#143 Identifier · r</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#143</tspan> Identifier</text><text class="node-detail" x="10" y="41">r</text></g>
+<g class="graph-node terminal" data-node="n144" data-x="11595" data-y="612" tabindex="0" role="button" transform="translate(11490 612)"><title>#144 Identifier · Count</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#144</tspan> Identifier</text><text class="node-detail" x="10" y="41">Count</text></g>
+<g class="graph-node" data-node="n145" data-x="11946" data-y="318" tabindex="0" role="button" transform="translate(11841 318)"><title>#145 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#145</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n146" data-x="11829" data-y="416" tabindex="0" role="button" transform="translate(11724 416)"><title>#146 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#146</tspan> Targets</text><text class="node-detail" x="10" y="41">19:5 – 19:6</text></g>
+<g class="graph-node terminal" data-node="n147" data-x="11829" data-y="514" tabindex="0" role="button" transform="translate(11724 514)"><title>#147 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#147</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n148" data-x="12063" data-y="416" tabindex="0" role="button" transform="translate(11958 416)"><title>#148 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#148</tspan> Values</text><text class="node-detail" x="10" y="41">19:9 – 19:10</text></g>
+<g class="graph-node terminal" data-node="n149" data-x="12063" data-y="514" tabindex="0" role="button" transform="translate(11958 514)"><title>#149 Identifier · x</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#149</tspan> Identifier</text><text class="node-detail" x="10" y="41">x</text></g>
+<g class="graph-node" data-node="n150" data-x="12414" data-y="318" tabindex="0" role="button" transform="translate(12309 318)"><title>#150 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#150</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n151" data-x="12297" data-y="416" tabindex="0" role="button" transform="translate(12192 416)"><title>#151 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#151</tspan> Targets</text><text class="node-detail" x="10" y="41">20:5 – 20:6</text></g>
+<g class="graph-node terminal" data-node="n152" data-x="12297" data-y="514" tabindex="0" role="button" transform="translate(12192 514)"><title>#152 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#152</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n153" data-x="12531" data-y="416" tabindex="0" role="button" transform="translate(12426 416)"><title>#153 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#153</tspan> Values</text><text class="node-detail" x="10" y="41">20:9 – 20:10</text></g>
+<g class="graph-node terminal" data-node="n154" data-x="12531" data-y="514" tabindex="0" role="button" transform="translate(12426 514)"><title>#154 Identifier · y</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#154</tspan> Identifier</text><text class="node-detail" x="10" y="41">y</text></g>
+<g class="graph-node" data-node="n155" data-x="12882" data-y="318" tabindex="0" role="button" transform="translate(12777 318)"><title>#155 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#155</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n156" data-x="12765" data-y="416" tabindex="0" role="button" transform="translate(12660 416)"><title>#156 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#156</tspan> Targets</text><text class="node-detail" x="10" y="41">21:5 – 21:6</text></g>
+<g class="graph-node terminal" data-node="n157" data-x="12765" data-y="514" tabindex="0" role="button" transform="translate(12660 514)"><title>#157 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#157</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n158" data-x="12999" data-y="416" tabindex="0" role="button" transform="translate(12894 416)"><title>#158 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#158</tspan> Values</text><text class="node-detail" x="10" y="41">21:9 – 21:13</text></g>
+<g class="graph-node terminal" data-node="n159" data-x="12999" data-y="514" tabindex="0" role="button" transform="translate(12894 514)"><title>#159 Identifier · tags</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#159</tspan> Identifier</text><text class="node-detail" x="10" y="41">tags</text></g>
+<g class="graph-node terminal" data-node="n160" data-x="13233" data-y="318" tabindex="0" role="button" transform="translate(13128 318)"><title>#160 Return</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#160</tspan> Return</text><text class="node-detail" x="10" y="41">22:5 – 22:11</text></g>
+<g class="graph-node" data-node="n161" data-x="14607" data-y="122" tabindex="0" role="button" transform="translate(14502 122)"><title>#161 Method</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#161</tspan> Method</text><text class="node-detail" x="10" y="41">25:1 – 25:62</text></g>
+<g class="graph-node" data-node="n162" data-x="13642" data-y="220" tabindex="0" role="button" transform="translate(13537 220)"><title>#162 Receiver</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#162</tspan> Receiver</text><text class="node-detail" x="10" y="41">25:6 – 25:19</text></g>
+<g class="graph-node terminal" data-node="n163" data-x="13467" data-y="318" tabindex="0" role="button" transform="translate(13362 318)"><title>#163 Identifier · p</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#163</tspan> Identifier</text><text class="node-detail" x="10" y="41">p</text></g>
+<g class="graph-node" data-node="n164" data-x="13818" data-y="318" tabindex="0" role="button" transform="translate(13713 318)"><title>#164 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#164</tspan> NamedType</text><text class="node-detail" x="10" y="41">25:9 – 25:18</text></g>
+<g class="graph-node terminal" data-node="n165" data-x="13701" data-y="416" tabindex="0" role="button" transform="translate(13596 416)"><title>#165 Identifier · Packet</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#165</tspan> Identifier</text><text class="node-detail" x="10" y="41">Packet</text></g>
+<g class="graph-node" data-node="n166" data-x="13935" data-y="416" tabindex="0" role="button" transform="translate(13830 416)"><title>#166 TypeArguments</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#166</tspan> TypeArguments</text><text class="node-detail" x="10" y="41">25:15 – 25:18</text></g>
+<g class="graph-node" data-node="n167" data-x="13935" data-y="514" tabindex="0" role="button" transform="translate(13830 514)"><title>#167 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#167</tspan> Names</text><text class="node-detail" x="10" y="41">25:16 – 25:17</text></g>
+<g class="graph-node terminal" data-node="n168" data-x="13935" data-y="612" tabindex="0" role="button" transform="translate(13830 612)"><title>#168 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#168</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node terminal" data-node="n169" data-x="14169" data-y="220" tabindex="0" role="button" transform="translate(14064 220)"><title>#169 Identifier · Convert</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#169</tspan> Identifier</text><text class="node-detail" x="10" y="41">Convert</text></g>
+<g class="graph-node" data-node="n170" data-x="14520" data-y="220" tabindex="0" role="button" transform="translate(14415 220)"><title>#170 TypeParameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#170</tspan> TypeParameters</text><text class="node-detail" x="10" y="41">25:27 – 25:34</text></g>
+<g class="graph-node" data-node="n171" data-x="14520" data-y="318" tabindex="0" role="button" transform="translate(14415 318)"><title>#171 TypeParameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#171</tspan> TypeParameter</text><text class="node-detail" x="10" y="41">25:28 – 25:33</text></g>
+<g class="graph-node" data-node="n172" data-x="14403" data-y="416" tabindex="0" role="button" transform="translate(14298 416)"><title>#172 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#172</tspan> Names</text><text class="node-detail" x="10" y="41">25:28 – 25:29</text></g>
+<g class="graph-node terminal" data-node="n173" data-x="14403" data-y="514" tabindex="0" role="button" transform="translate(14298 514)"><title>#173 Identifier · U</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#173</tspan> Identifier</text><text class="node-detail" x="10" y="41">U</text></g>
+<g class="graph-node" data-node="n174" data-x="14637" data-y="416" tabindex="0" role="button" transform="translate(14532 416)"><title>#174 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#174</tspan> NamedType</text><text class="node-detail" x="10" y="41">25:30 – 25:33</text></g>
+<g class="graph-node terminal" data-node="n175" data-x="14637" data-y="514" tabindex="0" role="button" transform="translate(14532 514)"><title>#175 Identifier · any</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#175</tspan> Identifier</text><text class="node-detail" x="10" y="41">any</text></g>
+<g class="graph-node" data-node="n176" data-x="15163" data-y="220" tabindex="0" role="button" transform="translate(15058 220)"><title>#176 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#176</tspan> Signature</text><text class="node-detail" x="10" y="41">25:34 – 25:45</text></g>
+<g class="graph-node" data-node="n177" data-x="14988" data-y="318" tabindex="0" role="button" transform="translate(14883 318)"><title>#177 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#177</tspan> Parameters</text><text class="node-detail" x="10" y="41">25:34 – 25:43</text></g>
+<g class="graph-node" data-node="n178" data-x="14988" data-y="416" tabindex="0" role="button" transform="translate(14883 416)"><title>#178 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#178</tspan> Parameter</text><text class="node-detail" x="10" y="41">25:35 – 25:42</text></g>
+<g class="graph-node" data-node="n179" data-x="14871" data-y="514" tabindex="0" role="button" transform="translate(14766 514)"><title>#179 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#179</tspan> Names</text><text class="node-detail" x="10" y="41">25:35 – 25:40</text></g>
+<g class="graph-node terminal" data-node="n180" data-x="14871" data-y="612" tabindex="0" role="button" transform="translate(14766 612)"><title>#180 Identifier · value</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#180</tspan> Identifier</text><text class="node-detail" x="10" y="41">value</text></g>
+<g class="graph-node" data-node="n181" data-x="15105" data-y="514" tabindex="0" role="button" transform="translate(15000 514)"><title>#181 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#181</tspan> NamedType</text><text class="node-detail" x="10" y="41">25:41 – 25:42</text></g>
+<g class="graph-node terminal" data-node="n182" data-x="15105" data-y="612" tabindex="0" role="button" transform="translate(15000 612)"><title>#182 Identifier · U</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#182</tspan> Identifier</text><text class="node-detail" x="10" y="41">U</text></g>
+<g class="graph-node" data-node="n183" data-x="15339" data-y="318" tabindex="0" role="button" transform="translate(15234 318)"><title>#183 Results</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#183</tspan> Results</text><text class="node-detail" x="10" y="41">25:44 – 25:45</text></g>
+<g class="graph-node" data-node="n184" data-x="15339" data-y="416" tabindex="0" role="button" transform="translate(15234 416)"><title>#184 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#184</tspan> Parameter</text><text class="node-detail" x="10" y="41">25:44 – 25:45</text></g>
+<g class="graph-node" data-node="n185" data-x="15339" data-y="514" tabindex="0" role="button" transform="translate(15234 514)"><title>#185 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#185</tspan> NamedType</text><text class="node-detail" x="10" y="41">25:44 – 25:45</text></g>
+<g class="graph-node terminal" data-node="n186" data-x="15339" data-y="612" tabindex="0" role="button" transform="translate(15234 612)"><title>#186 Identifier · U</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#186</tspan> Identifier</text><text class="node-detail" x="10" y="41">U</text></g>
+<g class="graph-node" data-node="n187" data-x="15573" data-y="220" tabindex="0" role="button" transform="translate(15468 220)"><title>#187 Block</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#187</tspan> Block</text><text class="node-detail" x="10" y="41">25:46 – 25:62</text></g>
+<g class="graph-node" data-node="n188" data-x="15573" data-y="318" tabindex="0" role="button" transform="translate(15468 318)"><title>#188 Return</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#188</tspan> Return</text><text class="node-detail" x="10" y="41">25:48 – 25:60</text></g>
+<g class="graph-node" data-node="n189" data-x="15573" data-y="416" tabindex="0" role="button" transform="translate(15468 416)"><title>#189 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#189</tspan> Values</text><text class="node-detail" x="10" y="41">25:55 – 25:60</text></g>
+<g class="graph-node terminal" data-node="n190" data-x="15573" data-y="514" tabindex="0" role="button" transform="translate(15468 514)"><title>#190 Identifier · value</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#190</tspan> Identifier</text><text class="node-detail" x="10" y="41">value</text></g>
+<g class="graph-node" data-node="n191" data-x="16509" data-y="122" tabindex="0" role="button" transform="translate(16404 122)"><title>#191 Function</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#191</tspan> Function</text><text class="node-detail" x="10" y="41">26:1 – 26:41</text></g>
+<g class="graph-node terminal" data-node="n192" data-x="15807" data-y="220" tabindex="0" role="button" transform="translate(15702 220)"><title>#192 Identifier · identity</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#192</tspan> Identifier</text><text class="node-detail" x="10" y="41">identity</text></g>
+<g class="graph-node" data-node="n193" data-x="16158" data-y="220" tabindex="0" role="button" transform="translate(16053 220)"><title>#193 TypeParameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#193</tspan> TypeParameters</text><text class="node-detail" x="10" y="41">26:14 – 26:21</text></g>
+<g class="graph-node" data-node="n194" data-x="16158" data-y="318" tabindex="0" role="button" transform="translate(16053 318)"><title>#194 TypeParameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#194</tspan> TypeParameter</text><text class="node-detail" x="10" y="41">26:15 – 26:20</text></g>
+<g class="graph-node" data-node="n195" data-x="16041" data-y="416" tabindex="0" role="button" transform="translate(15936 416)"><title>#195 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#195</tspan> Names</text><text class="node-detail" x="10" y="41">26:15 – 26:16</text></g>
+<g class="graph-node terminal" data-node="n196" data-x="16041" data-y="514" tabindex="0" role="button" transform="translate(15936 514)"><title>#196 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#196</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node" data-node="n197" data-x="16275" data-y="416" tabindex="0" role="button" transform="translate(16170 416)"><title>#197 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#197</tspan> NamedType</text><text class="node-detail" x="10" y="41">26:17 – 26:20</text></g>
+<g class="graph-node terminal" data-node="n198" data-x="16275" data-y="514" tabindex="0" role="button" transform="translate(16170 514)"><title>#198 Identifier · any</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#198</tspan> Identifier</text><text class="node-detail" x="10" y="41">any</text></g>
+<g class="graph-node" data-node="n199" data-x="16801" data-y="220" tabindex="0" role="button" transform="translate(16696 220)"><title>#199 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#199</tspan> Signature</text><text class="node-detail" x="10" y="41">26:21 – 26:28</text></g>
+<g class="graph-node" data-node="n200" data-x="16626" data-y="318" tabindex="0" role="button" transform="translate(16521 318)"><title>#200 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#200</tspan> Parameters</text><text class="node-detail" x="10" y="41">26:21 – 26:26</text></g>
+<g class="graph-node" data-node="n201" data-x="16626" data-y="416" tabindex="0" role="button" transform="translate(16521 416)"><title>#201 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#201</tspan> Parameter</text><text class="node-detail" x="10" y="41">26:22 – 26:25</text></g>
+<g class="graph-node" data-node="n202" data-x="16509" data-y="514" tabindex="0" role="button" transform="translate(16404 514)"><title>#202 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#202</tspan> Names</text><text class="node-detail" x="10" y="41">26:22 – 26:23</text></g>
+<g class="graph-node terminal" data-node="n203" data-x="16509" data-y="612" tabindex="0" role="button" transform="translate(16404 612)"><title>#203 Identifier · x</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#203</tspan> Identifier</text><text class="node-detail" x="10" y="41">x</text></g>
+<g class="graph-node" data-node="n204" data-x="16743" data-y="514" tabindex="0" role="button" transform="translate(16638 514)"><title>#204 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#204</tspan> NamedType</text><text class="node-detail" x="10" y="41">26:24 – 26:25</text></g>
+<g class="graph-node terminal" data-node="n205" data-x="16743" data-y="612" tabindex="0" role="button" transform="translate(16638 612)"><title>#205 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#205</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node" data-node="n206" data-x="16977" data-y="318" tabindex="0" role="button" transform="translate(16872 318)"><title>#206 Results</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#206</tspan> Results</text><text class="node-detail" x="10" y="41">26:27 – 26:28</text></g>
+<g class="graph-node" data-node="n207" data-x="16977" data-y="416" tabindex="0" role="button" transform="translate(16872 416)"><title>#207 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#207</tspan> Parameter</text><text class="node-detail" x="10" y="41">26:27 – 26:28</text></g>
+<g class="graph-node" data-node="n208" data-x="16977" data-y="514" tabindex="0" role="button" transform="translate(16872 514)"><title>#208 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#208</tspan> NamedType</text><text class="node-detail" x="10" y="41">26:27 – 26:28</text></g>
+<g class="graph-node terminal" data-node="n209" data-x="16977" data-y="612" tabindex="0" role="button" transform="translate(16872 612)"><title>#209 Identifier · T</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#209</tspan> Identifier</text><text class="node-detail" x="10" y="41">T</text></g>
+<g class="graph-node" data-node="n210" data-x="17211" data-y="220" tabindex="0" role="button" transform="translate(17106 220)"><title>#210 Block</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#210</tspan> Block</text><text class="node-detail" x="10" y="41">26:29 – 26:41</text></g>
+<g class="graph-node" data-node="n211" data-x="17211" data-y="318" tabindex="0" role="button" transform="translate(17106 318)"><title>#211 Return</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#211</tspan> Return</text><text class="node-detail" x="10" y="41">26:31 – 26:39</text></g>
+<g class="graph-node" data-node="n212" data-x="17211" data-y="416" tabindex="0" role="button" transform="translate(17106 416)"><title>#212 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#212</tspan> Values</text><text class="node-detail" x="10" y="41">26:38 – 26:39</text></g>
+<g class="graph-node terminal" data-node="n213" data-x="17211" data-y="514" tabindex="0" role="button" transform="translate(17106 514)"><title>#213 Identifier · x</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#213</tspan> Identifier</text><text class="node-detail" x="10" y="41">x</text></g>
+<g class="graph-node" data-node="n214" data-x="19390" data-y="122" tabindex="0" role="button" transform="translate(19285 122)"><title>#214 Function</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#214</tspan> Function</text><text class="node-detail" x="10" y="41">28:1 – 37:2</text></g>
+<g class="graph-node terminal" data-node="n215" data-x="17445" data-y="220" tabindex="0" role="button" transform="translate(17340 220)"><title>#215 Identifier · inspect</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#215</tspan> Identifier</text><text class="node-detail" x="10" y="41">inspect</text></g>
+<g class="graph-node" data-node="n216" data-x="18264" data-y="220" tabindex="0" role="button" transform="translate(18159 220)"><title>#216 Signature</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#216</tspan> Signature</text><text class="node-detail" x="10" y="41">28:13 – 28:45</text></g>
+<g class="graph-node" data-node="n217" data-x="18264" data-y="318" tabindex="0" role="button" transform="translate(18159 318)"><title>#217 Parameters</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#217</tspan> Parameters</text><text class="node-detail" x="10" y="41">28:13 – 28:45</text></g>
+<g class="graph-node" data-node="n218" data-x="17796" data-y="416" tabindex="0" role="button" transform="translate(17691 416)"><title>#218 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#218</tspan> Parameter</text><text class="node-detail" x="10" y="41">28:14 – 28:21</text></g>
+<g class="graph-node" data-node="n219" data-x="17679" data-y="514" tabindex="0" role="button" transform="translate(17574 514)"><title>#219 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#219</tspan> Names</text><text class="node-detail" x="10" y="41">28:14 – 28:15</text></g>
+<g class="graph-node terminal" data-node="n220" data-x="17679" data-y="612" tabindex="0" role="button" transform="translate(17574 612)"><title>#220 Identifier · r</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#220</tspan> Identifier</text><text class="node-detail" x="10" y="41">r</text></g>
+<g class="graph-node" data-node="n221" data-x="17913" data-y="514" tabindex="0" role="button" transform="translate(17808 514)"><title>#221 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#221</tspan> NamedType</text><text class="node-detail" x="10" y="41">28:16 – 28:21</text></g>
+<g class="graph-node terminal" data-node="n222" data-x="17913" data-y="612" tabindex="0" role="button" transform="translate(17808 612)"><title>#222 Identifier · Alias</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#222</tspan> Identifier</text><text class="node-detail" x="10" y="41">Alias</text></g>
+<g class="graph-node" data-node="n223" data-x="18264" data-y="416" tabindex="0" role="button" transform="translate(18159 416)"><title>#223 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#223</tspan> Parameter</text><text class="node-detail" x="10" y="41">28:23 – 28:33</text></g>
+<g class="graph-node" data-node="n224" data-x="18147" data-y="514" tabindex="0" role="button" transform="translate(18042 514)"><title>#224 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#224</tspan> Names</text><text class="node-detail" x="10" y="41">28:23 – 28:27</text></g>
+<g class="graph-node terminal" data-node="n225" data-x="18147" data-y="612" tabindex="0" role="button" transform="translate(18042 612)"><title>#225 Identifier · list</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#225</tspan> Identifier</text><text class="node-detail" x="10" y="41">list</text></g>
+<g class="graph-node" data-node="n226" data-x="18381" data-y="514" tabindex="0" role="button" transform="translate(18276 514)"><title>#226 SliceType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#226</tspan> SliceType</text><text class="node-detail" x="10" y="41">28:28 – 28:33</text></g>
+<g class="graph-node" data-node="n227" data-x="18381" data-y="612" tabindex="0" role="button" transform="translate(18276 612)"><title>#227 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#227</tspan> NamedType</text><text class="node-detail" x="10" y="41">28:30 – 28:33</text></g>
+<g class="graph-node terminal" data-node="n228" data-x="18381" data-y="710" tabindex="0" role="button" transform="translate(18276 710)"><title>#228 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#228</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n229" data-x="18732" data-y="416" tabindex="0" role="button" transform="translate(18627 416)"><title>#229 Parameter</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#229</tspan> Parameter</text><text class="node-detail" x="10" y="41">28:35 – 28:44</text></g>
+<g class="graph-node" data-node="n230" data-x="18615" data-y="514" tabindex="0" role="button" transform="translate(18510 514)"><title>#230 Names</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#230</tspan> Names</text><text class="node-detail" x="10" y="41">28:35 – 28:40</text></g>
+<g class="graph-node terminal" data-node="n231" data-x="18615" data-y="612" tabindex="0" role="button" transform="translate(18510 612)"><title>#231 Identifier · index</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#231</tspan> Identifier</text><text class="node-detail" x="10" y="41">index</text></g>
+<g class="graph-node" data-node="n232" data-x="18849" data-y="514" tabindex="0" role="button" transform="translate(18744 514)"><title>#232 NamedType</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#232</tspan> NamedType</text><text class="node-detail" x="10" y="41">28:41 – 28:44</text></g>
+<g class="graph-node terminal" data-node="n233" data-x="18849" data-y="612" tabindex="0" role="button" transform="translate(18744 612)"><title>#233 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#233</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n234" data-x="21335" data-y="220" tabindex="0" role="button" transform="translate(21230 220)"><title>#234 Block</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#234</tspan> Block</text><text class="node-detail" x="10" y="41">28:46 – 37:2</text></g>
+<g class="graph-node" data-node="n235" data-x="19258" data-y="318" tabindex="0" role="button" transform="translate(19153 318)"><title>#235 ShortDeclaration · :=</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#235</tspan> ShortDeclaration</text><text class="node-detail" x="10" y="41">:=</text></g>
+<g class="graph-node" data-node="n236" data-x="19083" data-y="416" tabindex="0" role="button" transform="translate(18978 416)"><title>#236 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#236</tspan> Targets</text><text class="node-detail" x="10" y="41">29:5 – 29:6</text></g>
+<g class="graph-node terminal" data-node="n237" data-x="19083" data-y="514" tabindex="0" role="button" transform="translate(18978 514)"><title>#237 Identifier · n</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#237</tspan> Identifier</text><text class="node-detail" x="10" y="41">n</text></g>
+<g class="graph-node" data-node="n238" data-x="19434" data-y="416" tabindex="0" role="button" transform="translate(19329 416)"><title>#238 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#238</tspan> Values</text><text class="node-detail" x="10" y="41">29:10 – 29:17</text></g>
+<g class="graph-node" data-node="n239" data-x="19434" data-y="514" tabindex="0" role="button" transform="translate(19329 514)"><title>#239 Selector</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#239</tspan> Selector</text><text class="node-detail" x="10" y="41">29:10 – 29:17</text></g>
+<g class="graph-node terminal" data-node="n240" data-x="19317" data-y="612" tabindex="0" role="button" transform="translate(19212 612)"><title>#240 Identifier · r</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#240</tspan> Identifier</text><text class="node-detail" x="10" y="41">r</text></g>
+<g class="graph-node terminal" data-node="n241" data-x="19551" data-y="612" tabindex="0" role="button" transform="translate(19446 612)"><title>#241 Identifier · Count</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#241</tspan> Identifier</text><text class="node-detail" x="10" y="41">Count</text></g>
+<g class="graph-node" data-node="n242" data-x="19960" data-y="318" tabindex="0" role="button" transform="translate(19855 318)"><title>#242 ShortDeclaration · :=</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#242</tspan> ShortDeclaration</text><text class="node-detail" x="10" y="41">:=</text></g>
+<g class="graph-node" data-node="n243" data-x="19785" data-y="416" tabindex="0" role="button" transform="translate(19680 416)"><title>#243 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#243</tspan> Targets</text><text class="node-detail" x="10" y="41">30:5 – 30:6</text></g>
+<g class="graph-node terminal" data-node="n244" data-x="19785" data-y="514" tabindex="0" role="button" transform="translate(19680 514)"><title>#244 Identifier · m</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#244</tspan> Identifier</text><text class="node-detail" x="10" y="41">m</text></g>
+<g class="graph-node" data-node="n245" data-x="20136" data-y="416" tabindex="0" role="button" transform="translate(20031 416)"><title>#245 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#245</tspan> Values</text><text class="node-detail" x="10" y="41">30:10 – 30:16</text></g>
+<g class="graph-node" data-node="n246" data-x="20136" data-y="514" tabindex="0" role="button" transform="translate(20031 514)"><title>#246 Call</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#246</tspan> Call</text><text class="node-detail" x="10" y="41">30:10 – 30:16</text></g>
+<g class="graph-node terminal" data-node="n247" data-x="20019" data-y="612" tabindex="0" role="button" transform="translate(19914 612)"><title>#247 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#247</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n248" data-x="20253" data-y="612" tabindex="0" role="button" transform="translate(20148 612)"><title>#248 Arguments</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#248</tspan> Arguments</text><text class="node-detail" x="10" y="41">30:13 – 30:16</text></g>
+<g class="graph-node terminal" data-node="n249" data-x="20253" data-y="710" tabindex="0" role="button" transform="translate(20148 710)"><title>#249 Identifier · n</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#249</tspan> Identifier</text><text class="node-detail" x="10" y="41">n</text></g>
+<g class="graph-node" data-node="n250" data-x="20662" data-y="318" tabindex="0" role="button" transform="translate(20557 318)"><title>#250 ShortDeclaration · :=</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#250</tspan> ShortDeclaration</text><text class="node-detail" x="10" y="41">:=</text></g>
+<g class="graph-node" data-node="n251" data-x="20487" data-y="416" tabindex="0" role="button" transform="translate(20382 416)"><title>#251 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#251</tspan> Targets</text><text class="node-detail" x="10" y="41">31:5 – 31:6</text></g>
+<g class="graph-node terminal" data-node="n252" data-x="20487" data-y="514" tabindex="0" role="button" transform="translate(20382 514)"><title>#252 Identifier · a</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#252</tspan> Identifier</text><text class="node-detail" x="10" y="41">a</text></g>
+<g class="graph-node" data-node="n253" data-x="20838" data-y="416" tabindex="0" role="button" transform="translate(20733 416)"><title>#253 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#253</tspan> Values</text><text class="node-detail" x="10" y="41">31:10 – 31:21</text></g>
+<g class="graph-node" data-node="n254" data-x="20838" data-y="514" tabindex="0" role="button" transform="translate(20733 514)"><title>#254 IndexOrInstantiation</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#254</tspan> IndexOrInstantiation</text><text class="node-detail" x="10" y="41">31:10 – 31:21</text></g>
+<g class="graph-node terminal" data-node="n255" data-x="20721" data-y="612" tabindex="0" role="button" transform="translate(20616 612)"><title>#255 Identifier · list</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#255</tspan> Identifier</text><text class="node-detail" x="10" y="41">list</text></g>
+<g class="graph-node terminal" data-node="n256" data-x="20955" data-y="612" tabindex="0" role="button" transform="translate(20850 612)"><title>#256 Identifier · index</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#256</tspan> Identifier</text><text class="node-detail" x="10" y="41">index</text></g>
+<g class="graph-node" data-node="n257" data-x="21364" data-y="318" tabindex="0" role="button" transform="translate(21259 318)"><title>#257 ShortDeclaration · :=</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#257</tspan> ShortDeclaration</text><text class="node-detail" x="10" y="41">:=</text></g>
+<g class="graph-node" data-node="n258" data-x="21189" data-y="416" tabindex="0" role="button" transform="translate(21084 416)"><title>#258 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#258</tspan> Targets</text><text class="node-detail" x="10" y="41">32:5 – 32:6</text></g>
+<g class="graph-node terminal" data-node="n259" data-x="21189" data-y="514" tabindex="0" role="button" transform="translate(21084 514)"><title>#259 Identifier · f</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#259</tspan> Identifier</text><text class="node-detail" x="10" y="41">f</text></g>
+<g class="graph-node" data-node="n260" data-x="21540" data-y="416" tabindex="0" role="button" transform="translate(21435 416)"><title>#260 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#260</tspan> Values</text><text class="node-detail" x="10" y="41">32:10 – 32:23</text></g>
+<g class="graph-node" data-node="n261" data-x="21540" data-y="514" tabindex="0" role="button" transform="translate(21435 514)"><title>#261 IndexOrInstantiation</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#261</tspan> IndexOrInstantiation</text><text class="node-detail" x="10" y="41">32:10 – 32:23</text></g>
+<g class="graph-node terminal" data-node="n262" data-x="21423" data-y="612" tabindex="0" role="button" transform="translate(21318 612)"><title>#262 Identifier · identity</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#262</tspan> Identifier</text><text class="node-detail" x="10" y="41">identity</text></g>
+<g class="graph-node terminal" data-node="n263" data-x="21657" data-y="612" tabindex="0" role="button" transform="translate(21552 612)"><title>#263 Identifier · int</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#263</tspan> Identifier</text><text class="node-detail" x="10" y="41">int</text></g>
+<g class="graph-node" data-node="n264" data-x="22008" data-y="318" tabindex="0" role="button" transform="translate(21903 318)"><title>#264 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#264</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n265" data-x="21891" data-y="416" tabindex="0" role="button" transform="translate(21786 416)"><title>#265 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#265</tspan> Targets</text><text class="node-detail" x="10" y="41">33:5 – 33:6</text></g>
+<g class="graph-node terminal" data-node="n266" data-x="21891" data-y="514" tabindex="0" role="button" transform="translate(21786 514)"><title>#266 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#266</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n267" data-x="22125" data-y="416" tabindex="0" role="button" transform="translate(22020 416)"><title>#267 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#267</tspan> Values</text><text class="node-detail" x="10" y="41">33:9 – 33:10</text></g>
+<g class="graph-node terminal" data-node="n268" data-x="22125" data-y="514" tabindex="0" role="button" transform="translate(22020 514)"><title>#268 Identifier · n</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#268</tspan> Identifier</text><text class="node-detail" x="10" y="41">n</text></g>
+<g class="graph-node" data-node="n269" data-x="22476" data-y="318" tabindex="0" role="button" transform="translate(22371 318)"><title>#269 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#269</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n270" data-x="22359" data-y="416" tabindex="0" role="button" transform="translate(22254 416)"><title>#270 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#270</tspan> Targets</text><text class="node-detail" x="10" y="41">34:5 – 34:6</text></g>
+<g class="graph-node terminal" data-node="n271" data-x="22359" data-y="514" tabindex="0" role="button" transform="translate(22254 514)"><title>#271 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#271</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n272" data-x="22593" data-y="416" tabindex="0" role="button" transform="translate(22488 416)"><title>#272 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#272</tspan> Values</text><text class="node-detail" x="10" y="41">34:9 – 34:10</text></g>
+<g class="graph-node terminal" data-node="n273" data-x="22593" data-y="514" tabindex="0" role="button" transform="translate(22488 514)"><title>#273 Identifier · m</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#273</tspan> Identifier</text><text class="node-detail" x="10" y="41">m</text></g>
+<g class="graph-node" data-node="n274" data-x="22944" data-y="318" tabindex="0" role="button" transform="translate(22839 318)"><title>#274 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#274</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n275" data-x="22827" data-y="416" tabindex="0" role="button" transform="translate(22722 416)"><title>#275 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#275</tspan> Targets</text><text class="node-detail" x="10" y="41">35:5 – 35:6</text></g>
+<g class="graph-node terminal" data-node="n276" data-x="22827" data-y="514" tabindex="0" role="button" transform="translate(22722 514)"><title>#276 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#276</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n277" data-x="23061" data-y="416" tabindex="0" role="button" transform="translate(22956 416)"><title>#277 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#277</tspan> Values</text><text class="node-detail" x="10" y="41">35:9 – 35:10</text></g>
+<g class="graph-node terminal" data-node="n278" data-x="23061" data-y="514" tabindex="0" role="button" transform="translate(22956 514)"><title>#278 Identifier · a</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#278</tspan> Identifier</text><text class="node-detail" x="10" y="41">a</text></g>
+<g class="graph-node" data-node="n279" data-x="23412" data-y="318" tabindex="0" role="button" transform="translate(23307 318)"><title>#279 Assignment · =</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#279</tspan> Assignment</text><text class="node-detail" x="10" y="41">=</text></g>
+<g class="graph-node" data-node="n280" data-x="23295" data-y="416" tabindex="0" role="button" transform="translate(23190 416)"><title>#280 Targets</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#280</tspan> Targets</text><text class="node-detail" x="10" y="41">36:5 – 36:6</text></g>
+<g class="graph-node terminal" data-node="n281" data-x="23295" data-y="514" tabindex="0" role="button" transform="translate(23190 514)"><title>#281 Identifier · _</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#281</tspan> Identifier</text><text class="node-detail" x="10" y="41">_</text></g>
+<g class="graph-node" data-node="n282" data-x="23529" data-y="416" tabindex="0" role="button" transform="translate(23424 416)"><title>#282 Values</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#282</tspan> Values</text><text class="node-detail" x="10" y="41">36:9 – 36:10</text></g>
+<g class="graph-node terminal" data-node="n283" data-x="23529" data-y="514" tabindex="0" role="button" transform="translate(23424 514)"><title>#283 Identifier · f</title><rect width="210" height="54" rx="8"/><text x="10" y="21"><tspan class="node-id">#283</tspan> Identifier</text><text class="node-detail" x="10" y="41">f</text></g>
+</svg>
+</div></div>
+<div id="list-view" hidden>
+<nav aria-label="Управление списком">
+<button type="button" id="expand">Развернуть всё</button>
+<button type="button" id="collapse">Свернуть до корня</button>
+</nav>
+<div id="tree">
+<details open><summary class="row" id="n1" data-begin="0" data-end="743"><span class="id">#1</span> <strong>File</strong> <small>1:1 – 38:1</small></summary><div class="children">
+<details open><summary class="row" id="n2" data-begin="0" data-end="12"><span class="id">#2</span> <strong>Package</strong> <small>1:1 – 1:13</small></summary><div class="children">
+<button type="button" class="leaf row" id="n3" data-begin="8" data-end="12"><span class="id">#3</span> <strong>Identifier</strong> <code class="value">demo</code> <small>1:9 – 1:13</small></button>
+</div></details>
+<details open><summary class="row" id="n4" data-begin="14" data-end="97"><span class="id">#4</span> <strong>TypeDeclaration</strong> <small>3:1 – 7:2</small></summary><div class="children">
+<details open><summary class="row" id="n5" data-begin="19" data-end="97"><span class="id">#5</span> <strong>TypeSpec</strong> <small>3:6 – 7:2</small></summary><div class="children">
+<button type="button" class="leaf row" id="n6" data-begin="19" data-end="25"><span class="id">#6</span> <strong>Identifier</strong> <code class="value">Record</code> <small>3:6 – 3:12</small></button>
+<details><summary class="row" id="n7" data-begin="26" data-end="97"><span class="id">#7</span> <strong>StructType</strong> <small>3:13 – 7:2</small></summary><div class="children">
+<details><summary class="row" id="n8" data-begin="39" data-end="64"><span class="id">#8</span> <strong>Field</strong> <small>4:5 – 4:30</small></summary><div class="children">
+<details><summary class="row" id="n9" data-begin="39" data-end="43"><span class="id">#9</span> <strong>Names</strong> <small>4:5 – 4:9</small></summary><div class="children">
+<button type="button" class="leaf row" id="n10" data-begin="39" data-end="43"><span class="id">#10</span> <strong>Identifier</strong> <code class="value">Name</code> <small>4:5 – 4:9</small></button>
+</div></details>
+<details><summary class="row" id="n11" data-begin="44" data-end="50"><span class="id">#11</span> <strong>NamedType</strong> <small>4:10 – 4:16</small></summary><div class="children">
+<button type="button" class="leaf row" id="n12" data-begin="44" data-end="50"><span class="id">#12</span> <strong>Identifier</strong> <code class="value">string</code> <small>4:10 – 4:16</small></button>
+</div></details>
+<details><summary class="row" id="n13" data-begin="51" data-end="64"><span class="id">#13</span> <strong>StructTag</strong> <small>4:17 – 4:30</small></summary><div class="children">
+<button type="button" class="leaf row" id="n14" data-begin="51" data-end="64"><span class="id">#14</span> <strong>RawStringLiteral</strong> <code class="value">`json:"name"`</code> <small>4:17 – 4:30</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n15" data-begin="69" data-end="78"><span class="id">#15</span> <strong>Field</strong> <small>5:5 – 5:14</small></summary><div class="children">
+<details><summary class="row" id="n16" data-begin="69" data-end="74"><span class="id">#16</span> <strong>Names</strong> <small>5:5 – 5:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n17" data-begin="69" data-end="74"><span class="id">#17</span> <strong>Identifier</strong> <code class="value">Count</code> <small>5:5 – 5:10</small></button>
+</div></details>
+<details><summary class="row" id="n18" data-begin="75" data-end="78"><span class="id">#18</span> <strong>NamedType</strong> <small>5:11 – 5:14</small></summary><div class="children">
+<button type="button" class="leaf row" id="n19" data-begin="75" data-end="78"><span class="id">#19</span> <strong>Identifier</strong> <code class="value">int</code> <small>5:11 – 5:14</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n20" data-begin="83" data-end="95"><span class="id">#20</span> <strong>Field</strong> <small>6:5 – 6:17</small></summary><div class="children">
+<details><summary class="row" id="n21" data-begin="83" data-end="87"><span class="id">#21</span> <strong>Names</strong> <small>6:5 – 6:9</small></summary><div class="children">
+<button type="button" class="leaf row" id="n22" data-begin="83" data-end="87"><span class="id">#22</span> <strong>Identifier</strong> <code class="value">Next</code> <small>6:5 – 6:9</small></button>
+</div></details>
+<details><summary class="row" id="n23" data-begin="88" data-end="95"><span class="id">#23</span> <strong>PointerType</strong> <small>6:10 – 6:17</small></summary><div class="children">
+<details><summary class="row" id="n24" data-begin="89" data-end="95"><span class="id">#24</span> <strong>NamedType</strong> <small>6:11 – 6:17</small></summary><div class="children">
+<button type="button" class="leaf row" id="n25" data-begin="89" data-end="95"><span class="id">#25</span> <strong>Identifier</strong> <code class="value">Record</code> <small>6:11 – 6:17</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n26" data-begin="98" data-end="117"><span class="id">#26</span> <strong>TypeDeclaration</strong> <small>8:1 – 8:20</small></summary><div class="children">
+<details open><summary class="row" id="n27" data-begin="103" data-end="117"><span class="id">#27</span> <strong>TypeAlias</strong> <small>8:6 – 8:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n28" data-begin="103" data-end="108"><span class="id">#28</span> <strong>Identifier</strong> <code class="value">Alias</code> <small>8:6 – 8:11</small></button>
+<details><summary class="row" id="n29" data-begin="111" data-end="117"><span class="id">#29</span> <strong>NamedType</strong> <small>8:14 – 8:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n30" data-begin="111" data-end="117"><span class="id">#30</span> <strong>Identifier</strong> <code class="value">Record</code> <small>8:14 – 8:20</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n31" data-begin="118" data-end="137"><span class="id">#31</span> <strong>TypeDeclaration</strong> <small>9:1 – 9:20</small></summary><div class="children">
+<details open><summary class="row" id="n32" data-begin="123" data-end="137"><span class="id">#32</span> <strong>TypeSpec</strong> <small>9:6 – 9:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n33" data-begin="123" data-end="131"><span class="id">#33</span> <strong>Identifier</strong> <code class="value">Distinct</code> <small>9:6 – 9:14</small></button>
+<details><summary class="row" id="n34" data-begin="132" data-end="137"><span class="id">#34</span> <strong>NamedType</strong> <small>9:15 – 9:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n35" data-begin="132" data-end="137"><span class="id">#35</span> <strong>Identifier</strong> <code class="value">Alias</code> <small>9:15 – 9:20</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n36" data-begin="138" data-end="197"><span class="id">#36</span> <strong>TypeDeclaration</strong> <small>10:1 – 10:60</small></summary><div class="children">
+<details open><summary class="row" id="n37" data-begin="143" data-end="197"><span class="id">#37</span> <strong>TypeSpec</strong> <small>10:6 – 10:60</small></summary><div class="children">
+<button type="button" class="leaf row" id="n38" data-begin="143" data-end="149"><span class="id">#38</span> <strong>Identifier</strong> <code class="value">Reader</code> <small>10:6 – 10:12</small></button>
+<details><summary class="row" id="n39" data-begin="150" data-end="197"><span class="id">#39</span> <strong>InterfaceType</strong> <small>10:13 – 10:60</small></summary><div class="children">
+<details><summary class="row" id="n40" data-begin="162" data-end="195"><span class="id">#40</span> <strong>InterfaceMethod</strong> <small>10:25 – 10:58</small></summary><div class="children">
+<button type="button" class="leaf row" id="n41" data-begin="162" data-end="166"><span class="id">#41</span> <strong>Identifier</strong> <code class="value">Read</code> <small>10:25 – 10:29</small></button>
+<details><summary class="row" id="n42" data-begin="166" data-end="195"><span class="id">#42</span> <strong>Signature</strong> <small>10:29 – 10:58</small></summary><div class="children">
+<details><summary class="row" id="n43" data-begin="166" data-end="176"><span class="id">#43</span> <strong>Parameters</strong> <small>10:29 – 10:39</small></summary><div class="children">
+<details><summary class="row" id="n44" data-begin="167" data-end="175"><span class="id">#44</span> <strong>Parameter</strong> <small>10:30 – 10:38</small></summary><div class="children">
+<details><summary class="row" id="n45" data-begin="167" data-end="168"><span class="id">#45</span> <strong>Names</strong> <small>10:30 – 10:31</small></summary><div class="children">
+<button type="button" class="leaf row" id="n46" data-begin="167" data-end="168"><span class="id">#46</span> <strong>Identifier</strong> <code class="value">p</code> <small>10:30 – 10:31</small></button>
+</div></details>
+<details><summary class="row" id="n47" data-begin="169" data-end="175"><span class="id">#47</span> <strong>SliceType</strong> <small>10:32 – 10:38</small></summary><div class="children">
+<details><summary class="row" id="n48" data-begin="171" data-end="175"><span class="id">#48</span> <strong>NamedType</strong> <small>10:34 – 10:38</small></summary><div class="children">
+<button type="button" class="leaf row" id="n49" data-begin="171" data-end="175"><span class="id">#49</span> <strong>Identifier</strong> <code class="value">byte</code> <small>10:34 – 10:38</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n50" data-begin="177" data-end="195"><span class="id">#50</span> <strong>Results</strong> <small>10:40 – 10:58</small></summary><div class="children">
+<details><summary class="row" id="n51" data-begin="178" data-end="183"><span class="id">#51</span> <strong>Parameter</strong> <small>10:41 – 10:46</small></summary><div class="children">
+<details><summary class="row" id="n52" data-begin="178" data-end="179"><span class="id">#52</span> <strong>Names</strong> <small>10:41 – 10:42</small></summary><div class="children">
+<button type="button" class="leaf row" id="n53" data-begin="178" data-end="179"><span class="id">#53</span> <strong>Identifier</strong> <code class="value">n</code> <small>10:41 – 10:42</small></button>
+</div></details>
+<details><summary class="row" id="n54" data-begin="180" data-end="183"><span class="id">#54</span> <strong>NamedType</strong> <small>10:43 – 10:46</small></summary><div class="children">
+<button type="button" class="leaf row" id="n55" data-begin="180" data-end="183"><span class="id">#55</span> <strong>Identifier</strong> <code class="value">int</code> <small>10:43 – 10:46</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n56" data-begin="185" data-end="194"><span class="id">#56</span> <strong>Parameter</strong> <small>10:48 – 10:57</small></summary><div class="children">
+<details><summary class="row" id="n57" data-begin="185" data-end="188"><span class="id">#57</span> <strong>Names</strong> <small>10:48 – 10:51</small></summary><div class="children">
+<button type="button" class="leaf row" id="n58" data-begin="185" data-end="188"><span class="id">#58</span> <strong>Identifier</strong> <code class="value">err</code> <small>10:48 – 10:51</small></button>
+</div></details>
+<details><summary class="row" id="n59" data-begin="189" data-end="194"><span class="id">#59</span> <strong>NamedType</strong> <small>10:52 – 10:57</small></summary><div class="children">
+<button type="button" class="leaf row" id="n60" data-begin="189" data-end="194"><span class="id">#60</span> <strong>Identifier</strong> <code class="value">error</code> <small>10:52 – 10:57</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n61" data-begin="198" data-end="217"><span class="id">#61</span> <strong>TypeDeclaration</strong> <small>11:1 – 11:20</small></summary><div class="children">
+<details open><summary class="row" id="n62" data-begin="203" data-end="217"><span class="id">#62</span> <strong>TypeSpec</strong> <small>11:6 – 11:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n63" data-begin="203" data-end="209"><span class="id">#63</span> <strong>Identifier</strong> <code class="value">Buffer</code> <small>11:6 – 11:12</small></button>
+<details><summary class="row" id="n64" data-begin="210" data-end="217"><span class="id">#64</span> <strong>ArrayType</strong> <small>11:13 – 11:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n65" data-begin="211" data-end="212"><span class="id">#65</span> <strong>DecimalLiteral</strong> <code class="value">3</code> <small>11:14 – 11:15</small></button>
+<details><summary class="row" id="n66" data-begin="213" data-end="217"><span class="id">#66</span> <strong>NamedType</strong> <small>11:16 – 11:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n67" data-begin="213" data-end="217"><span class="id">#67</span> <strong>Identifier</strong> <code class="value">byte</code> <small>11:16 – 11:20</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n68" data-begin="218" data-end="255"><span class="id">#68</span> <strong>TypeDeclaration</strong> <small>12:1 – 12:38</small></summary><div class="children">
+<details open><summary class="row" id="n69" data-begin="223" data-end="255"><span class="id">#69</span> <strong>TypeSpec</strong> <small>12:6 – 12:38</small></summary><div class="children">
+<button type="button" class="leaf row" id="n70" data-begin="223" data-end="229"><span class="id">#70</span> <strong>Identifier</strong> <code class="value">Packet</code> <small>12:6 – 12:12</small></button>
+<details><summary class="row" id="n71" data-begin="229" data-end="236"><span class="id">#71</span> <strong>TypeParameters</strong> <small>12:12 – 12:19</small></summary><div class="children">
+<details><summary class="row" id="n72" data-begin="230" data-end="235"><span class="id">#72</span> <strong>TypeParameter</strong> <small>12:13 – 12:18</small></summary><div class="children">
+<details><summary class="row" id="n73" data-begin="230" data-end="231"><span class="id">#73</span> <strong>Names</strong> <small>12:13 – 12:14</small></summary><div class="children">
+<button type="button" class="leaf row" id="n74" data-begin="230" data-end="231"><span class="id">#74</span> <strong>Identifier</strong> <code class="value">T</code> <small>12:13 – 12:14</small></button>
+</div></details>
+<details><summary class="row" id="n75" data-begin="232" data-end="235"><span class="id">#75</span> <strong>NamedType</strong> <small>12:15 – 12:18</small></summary><div class="children">
+<button type="button" class="leaf row" id="n76" data-begin="232" data-end="235"><span class="id">#76</span> <strong>Identifier</strong> <code class="value">any</code> <small>12:15 – 12:18</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n77" data-begin="237" data-end="255"><span class="id">#77</span> <strong>StructType</strong> <small>12:20 – 12:38</small></summary><div class="children">
+<details><summary class="row" id="n78" data-begin="246" data-end="253"><span class="id">#78</span> <strong>Field</strong> <small>12:29 – 12:36</small></summary><div class="children">
+<details><summary class="row" id="n79" data-begin="246" data-end="251"><span class="id">#79</span> <strong>Names</strong> <small>12:29 – 12:34</small></summary><div class="children">
+<button type="button" class="leaf row" id="n80" data-begin="246" data-end="251"><span class="id">#80</span> <strong>Identifier</strong> <code class="value">Value</code> <small>12:29 – 12:34</small></button>
+</div></details>
+<details><summary class="row" id="n81" data-begin="252" data-end="253"><span class="id">#81</span> <strong>NamedType</strong> <small>12:35 – 12:36</small></summary><div class="children">
+<button type="button" class="leaf row" id="n82" data-begin="252" data-end="253"><span class="id">#82</span> <strong>Identifier</strong> <code class="value">T</code> <small>12:35 – 12:36</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n83" data-begin="256" data-end="288"><span class="id">#83</span> <strong>TypeDeclaration</strong> <small>13:1 – 13:33</small></summary><div class="children">
+<details open><summary class="row" id="n84" data-begin="261" data-end="288"><span class="id">#84</span> <strong>TypeSpec</strong> <small>13:6 – 13:33</small></summary><div class="children">
+<button type="button" class="leaf row" id="n85" data-begin="261" data-end="269"><span class="id">#85</span> <strong>Identifier</strong> <code class="value">Registry</code> <small>13:6 – 13:14</small></button>
+<details><summary class="row" id="n86" data-begin="270" data-end="288"><span class="id">#86</span> <strong>MapType</strong> <small>13:15 – 13:33</small></summary><div class="children">
+<details><summary class="row" id="n87" data-begin="274" data-end="280"><span class="id">#87</span> <strong>NamedType</strong> <small>13:19 – 13:25</small></summary><div class="children">
+<button type="button" class="leaf row" id="n88" data-begin="274" data-end="280"><span class="id">#88</span> <strong>Identifier</strong> <code class="value">string</code> <small>13:19 – 13:25</small></button>
+</div></details>
+<details><summary class="row" id="n89" data-begin="281" data-end="288"><span class="id">#89</span> <strong>PointerType</strong> <small>13:26 – 13:33</small></summary><div class="children">
+<details><summary class="row" id="n90" data-begin="282" data-end="288"><span class="id">#90</span> <strong>NamedType</strong> <small>13:27 – 13:33</small></summary><div class="children">
+<button type="button" class="leaf row" id="n91" data-begin="282" data-end="288"><span class="id">#91</span> <strong>Identifier</strong> <code class="value">Record</code> <small>13:27 – 13:33</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n92" data-begin="289" data-end="319"><span class="id">#92</span> <strong>TypeDeclaration</strong> <small>14:1 – 14:31</small></summary><div class="children">
+<details open><summary class="row" id="n93" data-begin="294" data-end="319"><span class="id">#93</span> <strong>TypeSpec</strong> <small>14:6 – 14:31</small></summary><div class="children">
+<button type="button" class="leaf row" id="n94" data-begin="294" data-end="302"><span class="id">#94</span> <strong>Identifier</strong> <code class="value">Callback</code> <small>14:6 – 14:14</small></button>
+<details><summary class="row" id="n95" data-begin="303" data-end="319"><span class="id">#95</span> <strong>FunctionType</strong> <small>14:15 – 14:31</small></summary><div class="children">
+<details><summary class="row" id="n96" data-begin="307" data-end="319"><span class="id">#96</span> <strong>Signature</strong> <small>14:19 – 14:31</small></summary><div class="children">
+<details><summary class="row" id="n97" data-begin="307" data-end="312"><span class="id">#97</span> <strong>Parameters</strong> <small>14:19 – 14:24</small></summary><div class="children">
+<details><summary class="row" id="n98" data-begin="308" data-end="311"><span class="id">#98</span> <strong>Parameter</strong> <small>14:20 – 14:23</small></summary><div class="children">
+<details><summary class="row" id="n99" data-begin="308" data-end="311"><span class="id">#99</span> <strong>NamedType</strong> <small>14:20 – 14:23</small></summary><div class="children">
+<button type="button" class="leaf row" id="n100" data-begin="308" data-end="311"><span class="id">#100</span> <strong>Identifier</strong> <code class="value">int</code> <small>14:20 – 14:23</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n101" data-begin="313" data-end="319"><span class="id">#101</span> <strong>Results</strong> <small>14:25 – 14:31</small></summary><div class="children">
+<details><summary class="row" id="n102" data-begin="313" data-end="319"><span class="id">#102</span> <strong>Parameter</strong> <small>14:25 – 14:31</small></summary><div class="children">
+<details><summary class="row" id="n103" data-begin="313" data-end="319"><span class="id">#103</span> <strong>NamedType</strong> <small>14:25 – 14:31</small></summary><div class="children">
+<button type="button" class="leaf row" id="n104" data-begin="313" data-end="319"><span class="id">#104</span> <strong>Identifier</strong> <code class="value">string</code> <small>14:25 – 14:31</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n105" data-begin="320" data-end="344"><span class="id">#105</span> <strong>TypeDeclaration</strong> <small>15:1 – 15:25</small></summary><div class="children">
+<details open><summary class="row" id="n106" data-begin="325" data-end="344"><span class="id">#106</span> <strong>TypeSpec</strong> <small>15:6 – 15:25</small></summary><div class="children">
+<button type="button" class="leaf row" id="n107" data-begin="325" data-end="330"><span class="id">#107</span> <strong>Identifier</strong> <code class="value">Queue</code> <small>15:6 – 15:11</small></button>
+<details><summary class="row" id="n108" data-begin="331" data-end="344"><span class="id">#108</span> <strong>ChannelType</strong> <code class="value">chan&lt;-</code> <small>15:12 – 15:25</small></summary><div class="children">
+<details><summary class="row" id="n109" data-begin="338" data-end="344"><span class="id">#109</span> <strong>NamedType</strong> <small>15:19 – 15:25</small></summary><div class="children">
+<button type="button" class="leaf row" id="n110" data-begin="338" data-end="344"><span class="id">#110</span> <strong>Identifier</strong> <code class="value">Record</code> <small>15:19 – 15:25</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n111" data-begin="346" data-end="471"><span class="id">#111</span> <strong>Method</strong> <small>17:1 – 23:2</small></summary><div class="children">
+<details open><summary class="row" id="n112" data-begin="351" data-end="362"><span class="id">#112</span> <strong>Receiver</strong> <small>17:6 – 17:17</small></summary><div class="children">
+<button type="button" class="leaf row" id="n113" data-begin="352" data-end="353"><span class="id">#113</span> <strong>Identifier</strong> <code class="value">r</code> <small>17:7 – 17:8</small></button>
+<details><summary class="row" id="n114" data-begin="354" data-end="361"><span class="id">#114</span> <strong>PointerType</strong> <small>17:9 – 17:16</small></summary><div class="children">
+<details><summary class="row" id="n115" data-begin="355" data-end="361"><span class="id">#115</span> <strong>NamedType</strong> <small>17:10 – 17:16</small></summary><div class="children">
+<button type="button" class="leaf row" id="n116" data-begin="355" data-end="361"><span class="id">#116</span> <strong>Identifier</strong> <code class="value">Record</code> <small>17:10 – 17:16</small></button>
+</div></details>
+</div></details>
+</div></details>
+<button type="button" class="leaf row" id="n117" data-begin="363" data-end="369"><span class="id">#117</span> <strong>Identifier</strong> <code class="value">Update</code> <small>17:18 – 17:24</small></button>
+<details open><summary class="row" id="n118" data-begin="369" data-end="405"><span class="id">#118</span> <strong>Signature</strong> <small>17:24 – 17:60</small></summary><div class="children">
+<details><summary class="row" id="n119" data-begin="369" data-end="395"><span class="id">#119</span> <strong>Parameters</strong> <small>17:24 – 17:50</small></summary><div class="children">
+<details><summary class="row" id="n120" data-begin="370" data-end="378"><span class="id">#120</span> <strong>Parameter</strong> <small>17:25 – 17:33</small></summary><div class="children">
+<details><summary class="row" id="n121" data-begin="370" data-end="374"><span class="id">#121</span> <strong>Names</strong> <small>17:25 – 17:29</small></summary><div class="children">
+<button type="button" class="leaf row" id="n122" data-begin="370" data-end="371"><span class="id">#122</span> <strong>Identifier</strong> <code class="value">x</code> <small>17:25 – 17:26</small></button>
+<button type="button" class="leaf row" id="n123" data-begin="373" data-end="374"><span class="id">#123</span> <strong>Identifier</strong> <code class="value">y</code> <small>17:28 – 17:29</small></button>
+</div></details>
+<details><summary class="row" id="n124" data-begin="375" data-end="378"><span class="id">#124</span> <strong>NamedType</strong> <small>17:30 – 17:33</small></summary><div class="children">
+<button type="button" class="leaf row" id="n125" data-begin="375" data-end="378"><span class="id">#125</span> <strong>Identifier</strong> <code class="value">int</code> <small>17:30 – 17:33</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n126" data-begin="380" data-end="394"><span class="id">#126</span> <strong>VariadicParameter</strong> <small>17:35 – 17:49</small></summary><div class="children">
+<details><summary class="row" id="n127" data-begin="380" data-end="384"><span class="id">#127</span> <strong>Names</strong> <small>17:35 – 17:39</small></summary><div class="children">
+<button type="button" class="leaf row" id="n128" data-begin="380" data-end="384"><span class="id">#128</span> <strong>Identifier</strong> <code class="value">tags</code> <small>17:35 – 17:39</small></button>
+</div></details>
+<details><summary class="row" id="n129" data-begin="388" data-end="394"><span class="id">#129</span> <strong>NamedType</strong> <small>17:43 – 17:49</small></summary><div class="children">
+<button type="button" class="leaf row" id="n130" data-begin="388" data-end="394"><span class="id">#130</span> <strong>Identifier</strong> <code class="value">string</code> <small>17:43 – 17:49</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n131" data-begin="396" data-end="405"><span class="id">#131</span> <strong>Results</strong> <small>17:51 – 17:60</small></summary><div class="children">
+<details><summary class="row" id="n132" data-begin="397" data-end="404"><span class="id">#132</span> <strong>Parameter</strong> <small>17:52 – 17:59</small></summary><div class="children">
+<details><summary class="row" id="n133" data-begin="397" data-end="400"><span class="id">#133</span> <strong>Names</strong> <small>17:52 – 17:55</small></summary><div class="children">
+<button type="button" class="leaf row" id="n134" data-begin="397" data-end="400"><span class="id">#134</span> <strong>Identifier</strong> <code class="value">old</code> <small>17:52 – 17:55</small></button>
+</div></details>
+<details><summary class="row" id="n135" data-begin="401" data-end="404"><span class="id">#135</span> <strong>NamedType</strong> <small>17:56 – 17:59</small></summary><div class="children">
+<button type="button" class="leaf row" id="n136" data-begin="401" data-end="404"><span class="id">#136</span> <strong>Identifier</strong> <code class="value">int</code> <small>17:56 – 17:59</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n137" data-begin="406" data-end="471"><span class="id">#137</span> <strong>Block</strong> <small>17:61 – 23:2</small></summary><div class="children">
+<details><summary class="row" id="n138" data-begin="412" data-end="425"><span class="id">#138</span> <strong>Assignment</strong> <code class="value">=</code> <small>18:5 – 18:18</small></summary><div class="children">
+<details><summary class="row" id="n139" data-begin="412" data-end="415"><span class="id">#139</span> <strong>Targets</strong> <small>18:5 – 18:8</small></summary><div class="children">
+<button type="button" class="leaf row" id="n140" data-begin="412" data-end="415"><span class="id">#140</span> <strong>Identifier</strong> <code class="value">old</code> <small>18:5 – 18:8</small></button>
+</div></details>
+<details><summary class="row" id="n141" data-begin="418" data-end="425"><span class="id">#141</span> <strong>Values</strong> <small>18:11 – 18:18</small></summary><div class="children">
+<details><summary class="row" id="n142" data-begin="418" data-end="425"><span class="id">#142</span> <strong>Selector</strong> <small>18:11 – 18:18</small></summary><div class="children">
+<button type="button" class="leaf row" id="n143" data-begin="418" data-end="419"><span class="id">#143</span> <strong>Identifier</strong> <code class="value">r</code> <small>18:11 – 18:12</small></button>
+<button type="button" class="leaf row" id="n144" data-begin="420" data-end="425"><span class="id">#144</span> <strong>Identifier</strong> <code class="value">Count</code> <small>18:13 – 18:18</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n145" data-begin="430" data-end="435"><span class="id">#145</span> <strong>Assignment</strong> <code class="value">=</code> <small>19:5 – 19:10</small></summary><div class="children">
+<details><summary class="row" id="n146" data-begin="430" data-end="431"><span class="id">#146</span> <strong>Targets</strong> <small>19:5 – 19:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n147" data-begin="430" data-end="431"><span class="id">#147</span> <strong>Identifier</strong> <code class="value">_</code> <small>19:5 – 19:6</small></button>
+</div></details>
+<details><summary class="row" id="n148" data-begin="434" data-end="435"><span class="id">#148</span> <strong>Values</strong> <small>19:9 – 19:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n149" data-begin="434" data-end="435"><span class="id">#149</span> <strong>Identifier</strong> <code class="value">x</code> <small>19:9 – 19:10</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n150" data-begin="440" data-end="445"><span class="id">#150</span> <strong>Assignment</strong> <code class="value">=</code> <small>20:5 – 20:10</small></summary><div class="children">
+<details><summary class="row" id="n151" data-begin="440" data-end="441"><span class="id">#151</span> <strong>Targets</strong> <small>20:5 – 20:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n152" data-begin="440" data-end="441"><span class="id">#152</span> <strong>Identifier</strong> <code class="value">_</code> <small>20:5 – 20:6</small></button>
+</div></details>
+<details><summary class="row" id="n153" data-begin="444" data-end="445"><span class="id">#153</span> <strong>Values</strong> <small>20:9 – 20:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n154" data-begin="444" data-end="445"><span class="id">#154</span> <strong>Identifier</strong> <code class="value">y</code> <small>20:9 – 20:10</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n155" data-begin="450" data-end="458"><span class="id">#155</span> <strong>Assignment</strong> <code class="value">=</code> <small>21:5 – 21:13</small></summary><div class="children">
+<details><summary class="row" id="n156" data-begin="450" data-end="451"><span class="id">#156</span> <strong>Targets</strong> <small>21:5 – 21:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n157" data-begin="450" data-end="451"><span class="id">#157</span> <strong>Identifier</strong> <code class="value">_</code> <small>21:5 – 21:6</small></button>
+</div></details>
+<details><summary class="row" id="n158" data-begin="454" data-end="458"><span class="id">#158</span> <strong>Values</strong> <small>21:9 – 21:13</small></summary><div class="children">
+<button type="button" class="leaf row" id="n159" data-begin="454" data-end="458"><span class="id">#159</span> <strong>Identifier</strong> <code class="value">tags</code> <small>21:9 – 21:13</small></button>
+</div></details>
+</div></details>
+<button type="button" class="leaf row" id="n160" data-begin="463" data-end="469"><span class="id">#160</span> <strong>Return</strong> <small>22:5 – 22:11</small></button>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n161" data-begin="473" data-end="534"><span class="id">#161</span> <strong>Method</strong> <small>25:1 – 25:62</small></summary><div class="children">
+<details open><summary class="row" id="n162" data-begin="478" data-end="491"><span class="id">#162</span> <strong>Receiver</strong> <small>25:6 – 25:19</small></summary><div class="children">
+<button type="button" class="leaf row" id="n163" data-begin="479" data-end="480"><span class="id">#163</span> <strong>Identifier</strong> <code class="value">p</code> <small>25:7 – 25:8</small></button>
+<details><summary class="row" id="n164" data-begin="481" data-end="490"><span class="id">#164</span> <strong>NamedType</strong> <small>25:9 – 25:18</small></summary><div class="children">
+<button type="button" class="leaf row" id="n165" data-begin="481" data-end="487"><span class="id">#165</span> <strong>Identifier</strong> <code class="value">Packet</code> <small>25:9 – 25:15</small></button>
+<details><summary class="row" id="n166" data-begin="487" data-end="490"><span class="id">#166</span> <strong>TypeArguments</strong> <small>25:15 – 25:18</small></summary><div class="children">
+<details><summary class="row" id="n167" data-begin="488" data-end="489"><span class="id">#167</span> <strong>Names</strong> <small>25:16 – 25:17</small></summary><div class="children">
+<button type="button" class="leaf row" id="n168" data-begin="488" data-end="489"><span class="id">#168</span> <strong>Identifier</strong> <code class="value">T</code> <small>25:16 – 25:17</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<button type="button" class="leaf row" id="n169" data-begin="492" data-end="499"><span class="id">#169</span> <strong>Identifier</strong> <code class="value">Convert</code> <small>25:20 – 25:27</small></button>
+<details open><summary class="row" id="n170" data-begin="499" data-end="506"><span class="id">#170</span> <strong>TypeParameters</strong> <small>25:27 – 25:34</small></summary><div class="children">
+<details><summary class="row" id="n171" data-begin="500" data-end="505"><span class="id">#171</span> <strong>TypeParameter</strong> <small>25:28 – 25:33</small></summary><div class="children">
+<details><summary class="row" id="n172" data-begin="500" data-end="501"><span class="id">#172</span> <strong>Names</strong> <small>25:28 – 25:29</small></summary><div class="children">
+<button type="button" class="leaf row" id="n173" data-begin="500" data-end="501"><span class="id">#173</span> <strong>Identifier</strong> <code class="value">U</code> <small>25:28 – 25:29</small></button>
+</div></details>
+<details><summary class="row" id="n174" data-begin="502" data-end="505"><span class="id">#174</span> <strong>NamedType</strong> <small>25:30 – 25:33</small></summary><div class="children">
+<button type="button" class="leaf row" id="n175" data-begin="502" data-end="505"><span class="id">#175</span> <strong>Identifier</strong> <code class="value">any</code> <small>25:30 – 25:33</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n176" data-begin="506" data-end="517"><span class="id">#176</span> <strong>Signature</strong> <small>25:34 – 25:45</small></summary><div class="children">
+<details><summary class="row" id="n177" data-begin="506" data-end="515"><span class="id">#177</span> <strong>Parameters</strong> <small>25:34 – 25:43</small></summary><div class="children">
+<details><summary class="row" id="n178" data-begin="507" data-end="514"><span class="id">#178</span> <strong>Parameter</strong> <small>25:35 – 25:42</small></summary><div class="children">
+<details><summary class="row" id="n179" data-begin="507" data-end="512"><span class="id">#179</span> <strong>Names</strong> <small>25:35 – 25:40</small></summary><div class="children">
+<button type="button" class="leaf row" id="n180" data-begin="507" data-end="512"><span class="id">#180</span> <strong>Identifier</strong> <code class="value">value</code> <small>25:35 – 25:40</small></button>
+</div></details>
+<details><summary class="row" id="n181" data-begin="513" data-end="514"><span class="id">#181</span> <strong>NamedType</strong> <small>25:41 – 25:42</small></summary><div class="children">
+<button type="button" class="leaf row" id="n182" data-begin="513" data-end="514"><span class="id">#182</span> <strong>Identifier</strong> <code class="value">U</code> <small>25:41 – 25:42</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n183" data-begin="516" data-end="517"><span class="id">#183</span> <strong>Results</strong> <small>25:44 – 25:45</small></summary><div class="children">
+<details><summary class="row" id="n184" data-begin="516" data-end="517"><span class="id">#184</span> <strong>Parameter</strong> <small>25:44 – 25:45</small></summary><div class="children">
+<details><summary class="row" id="n185" data-begin="516" data-end="517"><span class="id">#185</span> <strong>NamedType</strong> <small>25:44 – 25:45</small></summary><div class="children">
+<button type="button" class="leaf row" id="n186" data-begin="516" data-end="517"><span class="id">#186</span> <strong>Identifier</strong> <code class="value">U</code> <small>25:44 – 25:45</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n187" data-begin="518" data-end="534"><span class="id">#187</span> <strong>Block</strong> <small>25:46 – 25:62</small></summary><div class="children">
+<details><summary class="row" id="n188" data-begin="520" data-end="532"><span class="id">#188</span> <strong>Return</strong> <small>25:48 – 25:60</small></summary><div class="children">
+<details><summary class="row" id="n189" data-begin="527" data-end="532"><span class="id">#189</span> <strong>Values</strong> <small>25:55 – 25:60</small></summary><div class="children">
+<button type="button" class="leaf row" id="n190" data-begin="527" data-end="532"><span class="id">#190</span> <strong>Identifier</strong> <code class="value">value</code> <small>25:55 – 25:60</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n191" data-begin="535" data-end="575"><span class="id">#191</span> <strong>Function</strong> <small>26:1 – 26:41</small></summary><div class="children">
+<button type="button" class="leaf row" id="n192" data-begin="540" data-end="548"><span class="id">#192</span> <strong>Identifier</strong> <code class="value">identity</code> <small>26:6 – 26:14</small></button>
+<details open><summary class="row" id="n193" data-begin="548" data-end="555"><span class="id">#193</span> <strong>TypeParameters</strong> <small>26:14 – 26:21</small></summary><div class="children">
+<details><summary class="row" id="n194" data-begin="549" data-end="554"><span class="id">#194</span> <strong>TypeParameter</strong> <small>26:15 – 26:20</small></summary><div class="children">
+<details><summary class="row" id="n195" data-begin="549" data-end="550"><span class="id">#195</span> <strong>Names</strong> <small>26:15 – 26:16</small></summary><div class="children">
+<button type="button" class="leaf row" id="n196" data-begin="549" data-end="550"><span class="id">#196</span> <strong>Identifier</strong> <code class="value">T</code> <small>26:15 – 26:16</small></button>
+</div></details>
+<details><summary class="row" id="n197" data-begin="551" data-end="554"><span class="id">#197</span> <strong>NamedType</strong> <small>26:17 – 26:20</small></summary><div class="children">
+<button type="button" class="leaf row" id="n198" data-begin="551" data-end="554"><span class="id">#198</span> <strong>Identifier</strong> <code class="value">any</code> <small>26:17 – 26:20</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n199" data-begin="555" data-end="562"><span class="id">#199</span> <strong>Signature</strong> <small>26:21 – 26:28</small></summary><div class="children">
+<details><summary class="row" id="n200" data-begin="555" data-end="560"><span class="id">#200</span> <strong>Parameters</strong> <small>26:21 – 26:26</small></summary><div class="children">
+<details><summary class="row" id="n201" data-begin="556" data-end="559"><span class="id">#201</span> <strong>Parameter</strong> <small>26:22 – 26:25</small></summary><div class="children">
+<details><summary class="row" id="n202" data-begin="556" data-end="557"><span class="id">#202</span> <strong>Names</strong> <small>26:22 – 26:23</small></summary><div class="children">
+<button type="button" class="leaf row" id="n203" data-begin="556" data-end="557"><span class="id">#203</span> <strong>Identifier</strong> <code class="value">x</code> <small>26:22 – 26:23</small></button>
+</div></details>
+<details><summary class="row" id="n204" data-begin="558" data-end="559"><span class="id">#204</span> <strong>NamedType</strong> <small>26:24 – 26:25</small></summary><div class="children">
+<button type="button" class="leaf row" id="n205" data-begin="558" data-end="559"><span class="id">#205</span> <strong>Identifier</strong> <code class="value">T</code> <small>26:24 – 26:25</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n206" data-begin="561" data-end="562"><span class="id">#206</span> <strong>Results</strong> <small>26:27 – 26:28</small></summary><div class="children">
+<details><summary class="row" id="n207" data-begin="561" data-end="562"><span class="id">#207</span> <strong>Parameter</strong> <small>26:27 – 26:28</small></summary><div class="children">
+<details><summary class="row" id="n208" data-begin="561" data-end="562"><span class="id">#208</span> <strong>NamedType</strong> <small>26:27 – 26:28</small></summary><div class="children">
+<button type="button" class="leaf row" id="n209" data-begin="561" data-end="562"><span class="id">#209</span> <strong>Identifier</strong> <code class="value">T</code> <small>26:27 – 26:28</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n210" data-begin="563" data-end="575"><span class="id">#210</span> <strong>Block</strong> <small>26:29 – 26:41</small></summary><div class="children">
+<details><summary class="row" id="n211" data-begin="565" data-end="573"><span class="id">#211</span> <strong>Return</strong> <small>26:31 – 26:39</small></summary><div class="children">
+<details><summary class="row" id="n212" data-begin="572" data-end="573"><span class="id">#212</span> <strong>Values</strong> <small>26:38 – 26:39</small></summary><div class="children">
+<button type="button" class="leaf row" id="n213" data-begin="572" data-end="573"><span class="id">#213</span> <strong>Identifier</strong> <code class="value">x</code> <small>26:38 – 26:39</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n214" data-begin="577" data-end="742"><span class="id">#214</span> <strong>Function</strong> <small>28:1 – 37:2</small></summary><div class="children">
+<button type="button" class="leaf row" id="n215" data-begin="582" data-end="589"><span class="id">#215</span> <strong>Identifier</strong> <code class="value">inspect</code> <small>28:6 – 28:13</small></button>
+<details open><summary class="row" id="n216" data-begin="589" data-end="621"><span class="id">#216</span> <strong>Signature</strong> <small>28:13 – 28:45</small></summary><div class="children">
+<details><summary class="row" id="n217" data-begin="589" data-end="621"><span class="id">#217</span> <strong>Parameters</strong> <small>28:13 – 28:45</small></summary><div class="children">
+<details><summary class="row" id="n218" data-begin="590" data-end="597"><span class="id">#218</span> <strong>Parameter</strong> <small>28:14 – 28:21</small></summary><div class="children">
+<details><summary class="row" id="n219" data-begin="590" data-end="591"><span class="id">#219</span> <strong>Names</strong> <small>28:14 – 28:15</small></summary><div class="children">
+<button type="button" class="leaf row" id="n220" data-begin="590" data-end="591"><span class="id">#220</span> <strong>Identifier</strong> <code class="value">r</code> <small>28:14 – 28:15</small></button>
+</div></details>
+<details><summary class="row" id="n221" data-begin="592" data-end="597"><span class="id">#221</span> <strong>NamedType</strong> <small>28:16 – 28:21</small></summary><div class="children">
+<button type="button" class="leaf row" id="n222" data-begin="592" data-end="597"><span class="id">#222</span> <strong>Identifier</strong> <code class="value">Alias</code> <small>28:16 – 28:21</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n223" data-begin="599" data-end="609"><span class="id">#223</span> <strong>Parameter</strong> <small>28:23 – 28:33</small></summary><div class="children">
+<details><summary class="row" id="n224" data-begin="599" data-end="603"><span class="id">#224</span> <strong>Names</strong> <small>28:23 – 28:27</small></summary><div class="children">
+<button type="button" class="leaf row" id="n225" data-begin="599" data-end="603"><span class="id">#225</span> <strong>Identifier</strong> <code class="value">list</code> <small>28:23 – 28:27</small></button>
+</div></details>
+<details><summary class="row" id="n226" data-begin="604" data-end="609"><span class="id">#226</span> <strong>SliceType</strong> <small>28:28 – 28:33</small></summary><div class="children">
+<details><summary class="row" id="n227" data-begin="606" data-end="609"><span class="id">#227</span> <strong>NamedType</strong> <small>28:30 – 28:33</small></summary><div class="children">
+<button type="button" class="leaf row" id="n228" data-begin="606" data-end="609"><span class="id">#228</span> <strong>Identifier</strong> <code class="value">int</code> <small>28:30 – 28:33</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n229" data-begin="611" data-end="620"><span class="id">#229</span> <strong>Parameter</strong> <small>28:35 – 28:44</small></summary><div class="children">
+<details><summary class="row" id="n230" data-begin="611" data-end="616"><span class="id">#230</span> <strong>Names</strong> <small>28:35 – 28:40</small></summary><div class="children">
+<button type="button" class="leaf row" id="n231" data-begin="611" data-end="616"><span class="id">#231</span> <strong>Identifier</strong> <code class="value">index</code> <small>28:35 – 28:40</small></button>
+</div></details>
+<details><summary class="row" id="n232" data-begin="617" data-end="620"><span class="id">#232</span> <strong>NamedType</strong> <small>28:41 – 28:44</small></summary><div class="children">
+<button type="button" class="leaf row" id="n233" data-begin="617" data-end="620"><span class="id">#233</span> <strong>Identifier</strong> <code class="value">int</code> <small>28:41 – 28:44</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details open><summary class="row" id="n234" data-begin="622" data-end="742"><span class="id">#234</span> <strong>Block</strong> <small>28:46 – 37:2</small></summary><div class="children">
+<details><summary class="row" id="n235" data-begin="628" data-end="640"><span class="id">#235</span> <strong>ShortDeclaration</strong> <code class="value">:=</code> <small>29:5 – 29:17</small></summary><div class="children">
+<details><summary class="row" id="n236" data-begin="628" data-end="629"><span class="id">#236</span> <strong>Targets</strong> <small>29:5 – 29:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n237" data-begin="628" data-end="629"><span class="id">#237</span> <strong>Identifier</strong> <code class="value">n</code> <small>29:5 – 29:6</small></button>
+</div></details>
+<details><summary class="row" id="n238" data-begin="633" data-end="640"><span class="id">#238</span> <strong>Values</strong> <small>29:10 – 29:17</small></summary><div class="children">
+<details><summary class="row" id="n239" data-begin="633" data-end="640"><span class="id">#239</span> <strong>Selector</strong> <small>29:10 – 29:17</small></summary><div class="children">
+<button type="button" class="leaf row" id="n240" data-begin="633" data-end="634"><span class="id">#240</span> <strong>Identifier</strong> <code class="value">r</code> <small>29:10 – 29:11</small></button>
+<button type="button" class="leaf row" id="n241" data-begin="635" data-end="640"><span class="id">#241</span> <strong>Identifier</strong> <code class="value">Count</code> <small>29:12 – 29:17</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n242" data-begin="645" data-end="656"><span class="id">#242</span> <strong>ShortDeclaration</strong> <code class="value">:=</code> <small>30:5 – 30:16</small></summary><div class="children">
+<details><summary class="row" id="n243" data-begin="645" data-end="646"><span class="id">#243</span> <strong>Targets</strong> <small>30:5 – 30:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n244" data-begin="645" data-end="646"><span class="id">#244</span> <strong>Identifier</strong> <code class="value">m</code> <small>30:5 – 30:6</small></button>
+</div></details>
+<details><summary class="row" id="n245" data-begin="650" data-end="656"><span class="id">#245</span> <strong>Values</strong> <small>30:10 – 30:16</small></summary><div class="children">
+<details><summary class="row" id="n246" data-begin="650" data-end="656"><span class="id">#246</span> <strong>Call</strong> <small>30:10 – 30:16</small></summary><div class="children">
+<button type="button" class="leaf row" id="n247" data-begin="650" data-end="653"><span class="id">#247</span> <strong>Identifier</strong> <code class="value">int</code> <small>30:10 – 30:13</small></button>
+<details><summary class="row" id="n248" data-begin="653" data-end="656"><span class="id">#248</span> <strong>Arguments</strong> <small>30:13 – 30:16</small></summary><div class="children">
+<button type="button" class="leaf row" id="n249" data-begin="654" data-end="655"><span class="id">#249</span> <strong>Identifier</strong> <code class="value">n</code> <small>30:14 – 30:15</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n250" data-begin="661" data-end="677"><span class="id">#250</span> <strong>ShortDeclaration</strong> <code class="value">:=</code> <small>31:5 – 31:21</small></summary><div class="children">
+<details><summary class="row" id="n251" data-begin="661" data-end="662"><span class="id">#251</span> <strong>Targets</strong> <small>31:5 – 31:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n252" data-begin="661" data-end="662"><span class="id">#252</span> <strong>Identifier</strong> <code class="value">a</code> <small>31:5 – 31:6</small></button>
+</div></details>
+<details><summary class="row" id="n253" data-begin="666" data-end="677"><span class="id">#253</span> <strong>Values</strong> <small>31:10 – 31:21</small></summary><div class="children">
+<details><summary class="row" id="n254" data-begin="666" data-end="677"><span class="id">#254</span> <strong>IndexOrInstantiation</strong> <small>31:10 – 31:21</small></summary><div class="children">
+<button type="button" class="leaf row" id="n255" data-begin="666" data-end="670"><span class="id">#255</span> <strong>Identifier</strong> <code class="value">list</code> <small>31:10 – 31:14</small></button>
+<button type="button" class="leaf row" id="n256" data-begin="671" data-end="676"><span class="id">#256</span> <strong>Identifier</strong> <code class="value">index</code> <small>31:15 – 31:20</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n257" data-begin="682" data-end="700"><span class="id">#257</span> <strong>ShortDeclaration</strong> <code class="value">:=</code> <small>32:5 – 32:23</small></summary><div class="children">
+<details><summary class="row" id="n258" data-begin="682" data-end="683"><span class="id">#258</span> <strong>Targets</strong> <small>32:5 – 32:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n259" data-begin="682" data-end="683"><span class="id">#259</span> <strong>Identifier</strong> <code class="value">f</code> <small>32:5 – 32:6</small></button>
+</div></details>
+<details><summary class="row" id="n260" data-begin="687" data-end="700"><span class="id">#260</span> <strong>Values</strong> <small>32:10 – 32:23</small></summary><div class="children">
+<details><summary class="row" id="n261" data-begin="687" data-end="700"><span class="id">#261</span> <strong>IndexOrInstantiation</strong> <small>32:10 – 32:23</small></summary><div class="children">
+<button type="button" class="leaf row" id="n262" data-begin="687" data-end="695"><span class="id">#262</span> <strong>Identifier</strong> <code class="value">identity</code> <small>32:10 – 32:18</small></button>
+<button type="button" class="leaf row" id="n263" data-begin="696" data-end="699"><span class="id">#263</span> <strong>Identifier</strong> <code class="value">int</code> <small>32:19 – 32:22</small></button>
+</div></details>
+</div></details>
+</div></details>
+<details><summary class="row" id="n264" data-begin="705" data-end="710"><span class="id">#264</span> <strong>Assignment</strong> <code class="value">=</code> <small>33:5 – 33:10</small></summary><div class="children">
+<details><summary class="row" id="n265" data-begin="705" data-end="706"><span class="id">#265</span> <strong>Targets</strong> <small>33:5 – 33:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n266" data-begin="705" data-end="706"><span class="id">#266</span> <strong>Identifier</strong> <code class="value">_</code> <small>33:5 – 33:6</small></button>
+</div></details>
+<details><summary class="row" id="n267" data-begin="709" data-end="710"><span class="id">#267</span> <strong>Values</strong> <small>33:9 – 33:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n268" data-begin="709" data-end="710"><span class="id">#268</span> <strong>Identifier</strong> <code class="value">n</code> <small>33:9 – 33:10</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n269" data-begin="715" data-end="720"><span class="id">#269</span> <strong>Assignment</strong> <code class="value">=</code> <small>34:5 – 34:10</small></summary><div class="children">
+<details><summary class="row" id="n270" data-begin="715" data-end="716"><span class="id">#270</span> <strong>Targets</strong> <small>34:5 – 34:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n271" data-begin="715" data-end="716"><span class="id">#271</span> <strong>Identifier</strong> <code class="value">_</code> <small>34:5 – 34:6</small></button>
+</div></details>
+<details><summary class="row" id="n272" data-begin="719" data-end="720"><span class="id">#272</span> <strong>Values</strong> <small>34:9 – 34:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n273" data-begin="719" data-end="720"><span class="id">#273</span> <strong>Identifier</strong> <code class="value">m</code> <small>34:9 – 34:10</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n274" data-begin="725" data-end="730"><span class="id">#274</span> <strong>Assignment</strong> <code class="value">=</code> <small>35:5 – 35:10</small></summary><div class="children">
+<details><summary class="row" id="n275" data-begin="725" data-end="726"><span class="id">#275</span> <strong>Targets</strong> <small>35:5 – 35:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n276" data-begin="725" data-end="726"><span class="id">#276</span> <strong>Identifier</strong> <code class="value">_</code> <small>35:5 – 35:6</small></button>
+</div></details>
+<details><summary class="row" id="n277" data-begin="729" data-end="730"><span class="id">#277</span> <strong>Values</strong> <small>35:9 – 35:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n278" data-begin="729" data-end="730"><span class="id">#278</span> <strong>Identifier</strong> <code class="value">a</code> <small>35:9 – 35:10</small></button>
+</div></details>
+</div></details>
+<details><summary class="row" id="n279" data-begin="735" data-end="740"><span class="id">#279</span> <strong>Assignment</strong> <code class="value">=</code> <small>36:5 – 36:10</small></summary><div class="children">
+<details><summary class="row" id="n280" data-begin="735" data-end="736"><span class="id">#280</span> <strong>Targets</strong> <small>36:5 – 36:6</small></summary><div class="children">
+<button type="button" class="leaf row" id="n281" data-begin="735" data-end="736"><span class="id">#281</span> <strong>Identifier</strong> <code class="value">_</code> <small>36:5 – 36:6</small></button>
+</div></details>
+<details><summary class="row" id="n282" data-begin="739" data-end="740"><span class="id">#282</span> <strong>Values</strong> <small>36:9 – 36:10</small></summary><div class="children">
+<button type="button" class="leaf row" id="n283" data-begin="739" data-end="740"><span class="id">#283</span> <strong>Identifier</strong> <code class="value">f</code> <small>36:9 – 36:10</small></button>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></details>
+</div></div></section>
+<aside><h2>Исходный код узла</h2><div id="selection"></div><pre id="excerpt"></pre></aside>
+</div>
+</main>
+<template id="source">cGFja2FnZSBkZW1vCgp0eXBlIFJlY29yZCBzdHJ1Y3QgewogICAgTmFtZSBzdHJpbmcgYGpzb246Im5hbWUiYAogICAgQ291bnQgaW50CiAgICBOZXh0ICpSZWNvcmQKfQp0eXBlIEFsaWFzID0gUmVjb3JkCnR5cGUgRGlzdGluY3QgQWxpYXMKdHlwZSBSZWFkZXIgaW50ZXJmYWNlIHsgUmVhZChwIFtdYnl0ZSkgKG4gaW50LCBlcnIgZXJyb3IpIH0KdHlwZSBCdWZmZXIgWzNdYnl0ZQp0eXBlIFBhY2tldFtUIGFueV0gc3RydWN0IHsgVmFsdWUgVCB9CnR5cGUgUmVnaXN0cnkgbWFwW3N0cmluZ10qUmVjb3JkCnR5cGUgQ2FsbGJhY2sgZnVuYyhpbnQpIHN0cmluZwp0eXBlIFF1ZXVlIGNoYW48LSBSZWNvcmQKCmZ1bmMgKHIgKlJlY29yZCkgVXBkYXRlKHgsIHkgaW50LCB0YWdzIC4uLnN0cmluZykgKG9sZCBpbnQpIHsKICAgIG9sZCA9IHIuQ291bnQKICAgIF8gPSB4CiAgICBfID0geQogICAgXyA9IHRhZ3MKICAgIHJldHVybgp9CgpmdW5jIChwIFBhY2tldFtUXSkgQ29udmVydFtVIGFueV0odmFsdWUgVSkgVSB7IHJldHVybiB2YWx1ZSB9CmZ1bmMgaWRlbnRpdHlbVCBhbnldKHggVCkgVCB7IHJldHVybiB4IH0KCmZ1bmMgaW5zcGVjdChyIEFsaWFzLCBsaXN0IFtdaW50LCBpbmRleCBpbnQpIHsKICAgIG4gOj0gci5Db3VudAogICAgbSA6PSBpbnQobikKICAgIGEgOj0gbGlzdFtpbmRleF0KICAgIGYgOj0gaWRlbnRpdHlbaW50XQogICAgXyA9IG4KICAgIF8gPSBtCiAgICBfID0gYQogICAgXyA9IGYKfQo=</template>
+<script>
+const byId = id => document.getElementById(id);
+const bytes = Uint8Array.from(atob(byId("source").content.textContent), ch => ch.charCodeAt(0));
+const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+const fragment = (begin, end) => decoder.decode(bytes.subarray(begin, end)).replaceAll("\u0000", "␀");
+const diagnostic = byId("diagnostic");
+
+function showErrorSource() {
+  const begin = Number(diagnostic.dataset.begin);
+  const end = Number(diagnostic.dataset.end);
+  const mark = document.createElement("mark");
+  mark.textContent = fragment(begin, end) || "▮";
+  byId("error-source").append(fragment(0, begin), mark, fragment(end));
+}
+
+function setupTree() {
+  const tree = byId("tree");
+  const graph = byId("graph");
+  const viewport = byId("viewport");
+  const rows = [...tree.querySelectorAll(".row")];
+  const rowById = new Map(rows.map(row => [row.id, row]));
+  const nodes = new Map([...graph.querySelectorAll(".graph-node")].map(node => [node.dataset.node, node]));
+  const naturalWidth = Number(graph.getAttribute("width"));
+  const naturalHeight = Number(graph.getAttribute("height"));
+  let selected;
+  let scale = 1;
+
+  function select(row) {
+    if (selected) {
+      selected.removeAttribute("aria-current");
+      nodes.get(selected.id).removeAttribute("aria-current");
+    }
+    selected = row;
+    row.setAttribute("aria-current", "true");
+    nodes.get(row.id).setAttribute("aria-current", "true");
+    byId("selection").textContent = row.textContent;
+    byId("excerpt").textContent = fragment(Number(row.dataset.begin), Number(row.dataset.end));
+  }
+
+  function zoom(next, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+    const old = scale;
+    scale = Math.min(2.5, Math.max(0.001, next));
+    graph.setAttribute("width", naturalWidth * scale);
+    graph.setAttribute("height", naturalHeight * scale);
+    viewport.scrollLeft = (viewport.scrollLeft + x) * scale / old - x;
+    viewport.scrollTop = (viewport.scrollTop + y) * scale / old - y;
+    byId("zoom-value").textContent = (scale < 0.01 ? (scale * 100).toFixed(1) : Math.round(scale * 100)) + "%";
+  }
+
+  function setView(graphVisible) {
+    byId("graph-view").hidden = !graphVisible;
+    byId("list-view").hidden = graphVisible;
+    byId("show-graph").setAttribute("aria-pressed", String(graphVisible));
+    byId("show-list").setAttribute("aria-pressed", String(!graphVisible));
+    if (!graphVisible) {
+      for (let parent = selected.parentElement; parent && parent !== tree; parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS") parent.open = true;
+      }
+    }
+  }
+
+  byId("show-graph").addEventListener("click", () => setView(true));
+  byId("show-list").addEventListener("click", () => setView(false));
+  byId("zoom-in").addEventListener("click", () => zoom(scale * 1.25));
+  byId("zoom-out").addEventListener("click", () => zoom(scale / 1.25));
+  byId("zoom-fit").addEventListener("click", () => {
+    zoom(Math.min(1, viewport.clientWidth / naturalWidth, viewport.clientHeight / naturalHeight), 0, 0);
+    viewport.scrollLeft = viewport.scrollTop = 0;
+  });
+
+  tree.addEventListener("click", event => {
+    const row = event.target.closest(".row");
+    if (row) select(row);
+  });
+  graph.addEventListener("click", event => {
+    const node = event.target.closest(".graph-node");
+    if (node) select(rowById.get(node.dataset.node));
+  });
+  graph.addEventListener("keydown", event => {
+    const node = event.target.closest(".graph-node");
+    if (!node || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    select(rowById.get(node.dataset.node));
+  });
+
+  byId("expand").addEventListener("click", () => {
+    for (const branch of tree.querySelectorAll("details")) branch.open = true;
+  });
+  byId("collapse").addEventListener("click", () => {
+    const branches = tree.querySelectorAll("details");
+    for (const branch of branches) branch.open = branch === branches[0];
+    select(rows[0]);
+  });
+
+  let drag;
+  viewport.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.pointerType === "touch") return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+             left: viewport.scrollLeft, top: viewport.scrollTop };
+  });
+  viewport.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!viewport.hasPointerCapture(drag.id)) {
+      if (Math.hypot(dx, dy) < 5 || (event.buttons & 1) === 0) return;
+      viewport.setPointerCapture(drag.id);
+      viewport.classList.add("dragging");
+    }
+    viewport.scrollLeft = drag.left - dx;
+    viewport.scrollTop = drag.top - dy;
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    viewport.addEventListener(name, () => {
+      drag = undefined;
+      viewport.classList.remove("dragging");
+    });
+  }
+
+  let first = rows[0];
+  if (diagnostic) {
+    const begin = Number(diagnostic.dataset.begin);
+    const end = Number(diagnostic.dataset.end);
+    let span = Infinity;
+    for (const row of rows) {
+      const start = Number(row.dataset.begin);
+      const finish = Number(row.dataset.end);
+      if (start <= begin && finish >= end && finish - start <= span) {
+        first = row;
+        span = finish - start;
+      }
+    }
+    nodes.get(first.id).classList.add("error-node");
+  }
+  function focus(row, centerVertically) {
+    select(row);
+    const node = nodes.get(row.id);
+    viewport.scrollLeft = Number(node.dataset.x) * scale - viewport.clientWidth / 2;
+    if (centerVertically) viewport.scrollTop = Number(node.dataset.y) * scale - viewport.clientHeight / 2;
+  }
+  const linked = () => rowById.get(globalThis.location?.hash.slice(1));
+  focus(linked() || first, Boolean(linked() || diagnostic));
+  globalThis.addEventListener?.("hashchange", () => {
+    if (linked()) focus(linked(), true);
+  });
+}
+
+if (byId("graph")) setupTree();
+else showErrorSource();
+</script>
+</html>

@@ -1,7 +1,7 @@
 #include "Parser.h"
 #include "ast/AstBuilder.h"
 #include "LexerSupport.h"
-#include "parser.tab.hpp"
+#include <parser.tab.hpp>
 #include <limits>
 
 struct yy_buffer_state;

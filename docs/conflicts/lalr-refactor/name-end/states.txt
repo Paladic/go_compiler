@@ -1,0 +1,39 @@
+State 91 conflicts: 1 shift/reduce
+State 91
+
+   46 type_name: identifier .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+   47          | identifier . "." identifier
+   48          | identifier . nonempty_brackets
+   49          | identifier . "." identifier nonempty_brackets
+
+    "["  shift, and go to state 182
+    "."  shift, and go to state 155
+
+    "."       [reduce using rule 46 (type_name)]
+    $default  reduce using rule 46 (type_name)
+
+    nonempty_brackets  go to state 183
+
+State 207 conflicts: 1 shift/reduce
+State 207
+
+   46 type_name: identifier .  [STRING_LITERAL, RAW_STRING_LITERAL, "}", ";"]
+   47          | identifier . "." identifier
+   48          | identifier . nonempty_brackets
+   49          | identifier . "." identifier nonempty_brackets
+   67 field_declaration: identifier . array_type optional_struct_tag
+  296 identifier_list: identifier .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", "[", ","]
+
+    "["  shift, and go to state 59
+    "."  shift, and go to state 155
+
+    STRING_LITERAL      reduce using rule 46 (type_name)
+    RAW_STRING_LITERAL  reduce using rule 46 (type_name)
+    "["                 [reduce using rule 296 (identifier_list)]
+    "}"                 reduce using rule 46 (type_name)
+    ";"                 reduce using rule 46 (type_name)
+    $default            reduce using rule 296 (identifier_list)
+
+    array_type         go to state 302
+    brackets           go to state 78
+    nonempty_brackets  go to state 158

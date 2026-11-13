@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семантические таблицы Go</title>
+<style>
+:root { color-scheme:light dark; --line:light-dark(#cbd5e1,#3b4655); --panel:light-dark(#f4f7fb,#17202c); }
+body { margin:auto; max-width:78rem; padding:1.5rem 1.2rem 4rem; font:15px/1.5 Inter,system-ui,sans-serif; background:Canvas; color:CanvasText; }
+h1 { margin:.5rem 0; font-size:clamp(1.55rem,4vw,2.35rem); }
+h2 { margin:2rem 0 .55rem; font-size:1.35rem; }
+h3 { font-size:1rem; }
+nav { display:flex; flex-wrap:wrap; gap:.45rem 1rem; margin:1rem 0; }
+.summary { background:var(--panel); border:1px solid var(--line); border-radius:.5rem; padding:.75rem; }
+.table { overflow:auto; }
+table { width:100%; border-collapse:collapse; }
+th,td { text-align:left; border-bottom:1px solid var(--line); padding:.45rem .55rem; vertical-align:top; overflow-wrap:anywhere; }
+code { white-space:pre-wrap; overflow-wrap:anywhere; }
+tr:target, article:target { background:var(--panel); }
+.error { color:light-dark(#9b2c24,#ffb0a8); }
+.pending { color:light-dark(#805407,#f2cb82); }
+.muted,small { color:GrayText; }
+details { margin:.7rem 0; }
+</style>
+<main data-status="Incomplete" data-symbols="40" data-scopes="15" data-types="31" data-functions="4">
+<h1>Семантические таблицы Go</h1><p>tests/semantic/types_methods.go · пакет <code>demo</code> · <a href="../../trees/semantic/types_methods.html">Открыть AST</a></p><p class="summary"><strong>Часть проверок отложена</strong> · 40 символов · 15 областей · 31 типов · 4 функций и методов</p>
+<nav aria-label="Разделы">
+<a href="#diagnostics">Диагностика</a><a href="#symbols">Символы</a><a href="#scopes">Области</a>
+<a href="#types">Типы</a><a href="#members">Поля и методы</a><a href="#functions">Функции</a>
+<a href="#locals">Локальные переменные</a><a href="#constants">Константы</a><a href="#references">Связи с AST</a>
+</nav>
+<h2 id="diagnostics">Диагностика</h2>
+<div class="table"><table><thead><tr><th>Состояние</th><th>Позиция</th><th>Сообщение</th></tr></thead><tbody>
+<tr><td class="pending">Отложено</td><td>12:12 <a href="../../trees/semantic/types_methods.html#n71">AST #71</a></td><td>type parameter constraints and substitutions require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>17:1 <a href="../../trees/semantic/types_methods.html#n111">AST #111</a></td><td>function termination and result compatibility are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>25:9 <a href="../../trees/semantic/types_methods.html#n164">AST #164</a></td><td>generic receiver substitutions are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>25:27 <a href="../../trees/semantic/types_methods.html#n170">AST #170</a></td><td>type parameter constraints and substitutions require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>25:1 <a href="../../trees/semantic/types_methods.html#n161">AST #161</a></td><td>function termination and result compatibility are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>26:14 <a href="../../trees/semantic/types_methods.html#n193">AST #193</a></td><td>type parameter constraints and substitutions require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>26:1 <a href="../../trees/semantic/types_methods.html#n191">AST #191</a></td><td>function termination and result compatibility are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>18:5 <a href="../../trees/semantic/types_methods.html#n138">AST #138</a></td><td>assignment compatibility and addressability are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>25:48 <a href="../../trees/semantic/types_methods.html#n188">AST #188</a></td><td>return values require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>26:31 <a href="../../trees/semantic/types_methods.html#n211">AST #211</a></td><td>return values require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>30:10 <a href="../../trees/semantic/types_methods.html#n246">AST #246</a></td><td>conversion validity and representability require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>31:10 <a href="../../trees/semantic/types_methods.html#n254">AST #254</a></td><td>index type, bounds and addressability require type checking</td></tr>
+<tr><td class="pending">Отложено</td><td>32:10 <a href="../../trees/semantic/types_methods.html#n261">AST #261</a></td><td>generic argument constraints, inference and substitution are pending</td></tr>
+</tbody></table></div>
+<h2 id="symbols">Символы</h2>
+<div class="table"><table><thead><tr><th>ID</th><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr id="symbol-45"><td>#45</td><td><code>Record</code></td><td>Type</td><td><a href="#type-30">Record</a></td><td><a href="#scope-2">Package</a></td><td>3:6 <a href="../../trees/semantic/types_methods.html#n6">AST #6</a></td></tr>
+<tr id="symbol-46"><td>#46</td><td><code>Alias</code></td><td>Type</td><td><a href="#type-31">Alias</a></td><td><a href="#scope-2">Package</a></td><td>8:6 <a href="../../trees/semantic/types_methods.html#n28">AST #28</a></td></tr>
+<tr id="symbol-47"><td>#47</td><td><code>Distinct</code></td><td>Type</td><td><a href="#type-32">Distinct</a></td><td><a href="#scope-2">Package</a></td><td>9:6 <a href="../../trees/semantic/types_methods.html#n33">AST #33</a></td></tr>
+<tr id="symbol-48"><td>#48</td><td><code>Reader</code></td><td>Type</td><td><a href="#type-33">Reader</a></td><td><a href="#scope-2">Package</a></td><td>10:6 <a href="../../trees/semantic/types_methods.html#n38">AST #38</a></td></tr>
+<tr id="symbol-49"><td>#49</td><td><code>Buffer</code></td><td>Type</td><td><a href="#type-34">Buffer</a></td><td><a href="#scope-2">Package</a></td><td>11:6 <a href="../../trees/semantic/types_methods.html#n63">AST #63</a></td></tr>
+<tr id="symbol-50"><td>#50</td><td><code>Packet</code></td><td>Type</td><td><a href="#type-35">Packet</a></td><td><a href="#scope-2">Package</a></td><td>12:6 <a href="../../trees/semantic/types_methods.html#n70">AST #70</a></td></tr>
+<tr id="symbol-51"><td>#51</td><td><code>Registry</code></td><td>Type</td><td><a href="#type-36">Registry</a></td><td><a href="#scope-2">Package</a></td><td>13:6 <a href="../../trees/semantic/types_methods.html#n85">AST #85</a></td></tr>
+<tr id="symbol-52"><td>#52</td><td><code>Callback</code></td><td>Type</td><td><a href="#type-37">Callback</a></td><td><a href="#scope-2">Package</a></td><td>14:6 <a href="../../trees/semantic/types_methods.html#n94">AST #94</a></td></tr>
+<tr id="symbol-53"><td>#53</td><td><code>Queue</code></td><td>Type</td><td><a href="#type-38">Queue</a></td><td><a href="#scope-2">Package</a></td><td>15:6 <a href="../../trees/semantic/types_methods.html#n107">AST #107</a></td></tr>
+<tr id="symbol-54"><td>#54</td><td><code>identity</code></td><td>Function</td><td><a href="#type-57">func(x T) (T)</a></td><td><a href="#scope-2">Package</a></td><td>26:6 <a href="../../trees/semantic/types_methods.html#n192">AST #192</a></td></tr>
+<tr id="symbol-55"><td>#55</td><td><code>inspect</code></td><td>Function</td><td><a href="#type-59">func(r Alias, list []int, index int)</a></td><td><a href="#scope-2">Package</a></td><td>28:6 <a href="../../trees/semantic/types_methods.html#n215">AST #215</a></td></tr>
+<tr id="symbol-56"><td>#56</td><td><code>Name</code></td><td>Field</td><td><a href="#type-2">string</a></td><td><a href="#scope-4">Members</a></td><td>4:5 <a href="../../trees/semantic/types_methods.html#n10">AST #10</a></td></tr>
+<tr id="symbol-57"><td>#57</td><td><code>Count</code></td><td>Field</td><td><a href="#type-3">int</a></td><td><a href="#scope-4">Members</a></td><td>5:5 <a href="../../trees/semantic/types_methods.html#n17">AST #17</a></td></tr>
+<tr id="symbol-58"><td>#58</td><td><code>Next</code></td><td>Field</td><td><a href="#type-40">*Record</a></td><td><a href="#scope-4">Members</a></td><td>6:5 <a href="../../trees/semantic/types_methods.html#n22">AST #22</a></td></tr>
+<tr id="symbol-59"><td>#59</td><td><code>p</code></td><td>Parameter</td><td><a href="#type-42">[]byte</a></td><td><a href="#scope-6">Signature</a></td><td>10:30 <a href="../../trees/semantic/types_methods.html#n46">AST #46</a></td></tr>
+<tr id="symbol-60"><td>#60</td><td><code>n</code></td><td>Result</td><td><a href="#type-3">int</a></td><td><a href="#scope-6">Signature</a></td><td>10:41 <a href="../../trees/semantic/types_methods.html#n53">AST #53</a></td></tr>
+<tr id="symbol-61"><td>#61</td><td><code>err</code></td><td>Result</td><td><a href="#type-19">error</a></td><td><a href="#scope-6">Signature</a></td><td>10:48 <a href="../../trees/semantic/types_methods.html#n58">AST #58</a></td></tr>
+<tr id="symbol-62"><td>#62</td><td><code>Read</code></td><td>Method</td><td><a href="#type-43">func(p []byte) (n int, err error)</a></td><td><a href="#scope-5">Members</a></td><td>10:25 <a href="../../trees/semantic/types_methods.html#n41">AST #41</a></td></tr>
+<tr id="symbol-63"><td>#63</td><td><code>T</code></td><td>TypeParameter</td><td><a href="#type-45">T</a></td><td><a href="#scope-7">TypeParameters</a></td><td>12:13 <a href="../../trees/semantic/types_methods.html#n74">AST #74</a></td></tr>
+<tr id="symbol-64"><td>#64</td><td><code>Value</code></td><td>Field</td><td><a href="#type-45">T</a></td><td><a href="#scope-8">Members</a></td><td>12:29 <a href="../../trees/semantic/types_methods.html#n80">AST #80</a></td></tr>
+<tr id="symbol-65"><td>#65</td><td><code>r</code></td><td>Receiver</td><td><a href="#type-40">*Record</a></td><td><a href="#scope-10">Function</a></td><td>17:7 <a href="../../trees/semantic/types_methods.html#n113">AST #113</a></td></tr>
+<tr id="symbol-66"><td>#66</td><td><code>x</code></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:25 <a href="../../trees/semantic/types_methods.html#n122">AST #122</a></td></tr>
+<tr id="symbol-67"><td>#67</td><td><code>y</code></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:28 <a href="../../trees/semantic/types_methods.html#n123">AST #123</a></td></tr>
+<tr id="symbol-68"><td>#68</td><td><code>tags</code></td><td>Parameter</td><td><a href="#type-51">[]string</a></td><td><a href="#scope-10">Function</a></td><td>17:35 <a href="../../trees/semantic/types_methods.html#n128">AST #128</a></td></tr>
+<tr id="symbol-69"><td>#69</td><td><code>old</code></td><td>Result</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:52 <a href="../../trees/semantic/types_methods.html#n134">AST #134</a></td></tr>
+<tr id="symbol-70"><td>#70</td><td><code>Update</code></td><td>Method</td><td><a href="#type-50">func(x int, y int, tags ...string) (old int)</a></td><td><a href="#scope-11">Members</a></td><td>17:18 <a href="../../trees/semantic/types_methods.html#n117">AST #117</a></td></tr>
+<tr id="symbol-71"><td>#71</td><td><code>T</code></td><td>TypeParameter</td><td><a href="#type-52">T</a></td><td><a href="#scope-12">Function</a></td><td>25:16 <a href="../../trees/semantic/types_methods.html#n168">AST #168</a></td></tr>
+<tr id="symbol-72"><td>#72</td><td><code>U</code></td><td>TypeParameter</td><td><a href="#type-54">U</a></td><td><a href="#scope-12">Function</a></td><td>25:28 <a href="../../trees/semantic/types_methods.html#n173">AST #173</a></td></tr>
+<tr id="symbol-73"><td>#73</td><td><code>p</code></td><td>Receiver</td><td><a href="#type-53">Packet[T]</a></td><td><a href="#scope-12">Function</a></td><td>25:7 <a href="../../trees/semantic/types_methods.html#n163">AST #163</a></td></tr>
+<tr id="symbol-74"><td>#74</td><td><code>value</code></td><td>Parameter</td><td><a href="#type-54">U</a></td><td><a href="#scope-12">Function</a></td><td>25:35 <a href="../../trees/semantic/types_methods.html#n180">AST #180</a></td></tr>
+<tr id="symbol-75"><td>#75</td><td><code>Convert</code></td><td>Method</td><td><a href="#type-55">func(value U) (U)</a></td><td><a href="#scope-13">Members</a></td><td>25:20 <a href="../../trees/semantic/types_methods.html#n169">AST #169</a></td></tr>
+<tr id="symbol-76"><td>#76</td><td><code>T</code></td><td>TypeParameter</td><td><a href="#type-56">T</a></td><td><a href="#scope-14">Function</a></td><td>26:15 <a href="../../trees/semantic/types_methods.html#n196">AST #196</a></td></tr>
+<tr id="symbol-77"><td>#77</td><td><code>x</code></td><td>Parameter</td><td><a href="#type-56">T</a></td><td><a href="#scope-14">Function</a></td><td>26:22 <a href="../../trees/semantic/types_methods.html#n203">AST #203</a></td></tr>
+<tr id="symbol-78"><td>#78</td><td><code>r</code></td><td>Parameter</td><td><a href="#type-31">Alias</a></td><td><a href="#scope-15">Function</a></td><td>28:14 <a href="../../trees/semantic/types_methods.html#n220">AST #220</a></td></tr>
+<tr id="symbol-79"><td>#79</td><td><code>list</code></td><td>Parameter</td><td><a href="#type-58">[]int</a></td><td><a href="#scope-15">Function</a></td><td>28:23 <a href="../../trees/semantic/types_methods.html#n225">AST #225</a></td></tr>
+<tr id="symbol-80"><td>#80</td><td><code>index</code></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>28:35 <a href="../../trees/semantic/types_methods.html#n231">AST #231</a></td></tr>
+<tr id="symbol-81"><td>#81</td><td><code>n</code></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>29:5 <a href="../../trees/semantic/types_methods.html#n237">AST #237</a></td></tr>
+<tr id="symbol-82"><td>#82</td><td><code>m</code></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>30:5 <a href="../../trees/semantic/types_methods.html#n244">AST #244</a></td></tr>
+<tr id="symbol-83"><td>#83</td><td><code>a</code></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>31:5 <a href="../../trees/semantic/types_methods.html#n252">AST #252</a></td></tr>
+<tr id="symbol-84"><td>#84</td><td><code>f</code></td><td>Variable</td><td><a href="#type-60">func(x T) (T)[int]</a></td><td><a href="#scope-15">Function</a></td><td>32:5 <a href="../../trees/semantic/types_methods.html#n259">AST #259</a></td></tr>
+</tbody></table></div>
+<details id="universe-symbols"><summary>Предопределённые имена</summary><div class="table"><table><thead><tr><th>ID</th><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr id="symbol-1"><td>#1</td><td><code>bool</code></td><td>Type</td><td><a href="#type-1">bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-2"><td>#2</td><td><code>string</code></td><td>Type</td><td><a href="#type-2">string</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-3"><td>#3</td><td><code>int</code></td><td>Type</td><td><a href="#type-3">int</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-4"><td>#4</td><td><code>int8</code></td><td>Type</td><td><a href="#type-4">int8</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-5"><td>#5</td><td><code>int16</code></td><td>Type</td><td><a href="#type-5">int16</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-6"><td>#6</td><td><code>int32</code></td><td>Type</td><td><a href="#type-6">int32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-7"><td>#7</td><td><code>int64</code></td><td>Type</td><td><a href="#type-7">int64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-8"><td>#8</td><td><code>uint</code></td><td>Type</td><td><a href="#type-8">uint</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-9"><td>#9</td><td><code>uint8</code></td><td>Type</td><td><a href="#type-9">uint8</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-10"><td>#10</td><td><code>uint16</code></td><td>Type</td><td><a href="#type-10">uint16</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-11"><td>#11</td><td><code>uint32</code></td><td>Type</td><td><a href="#type-11">uint32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-12"><td>#12</td><td><code>uint64</code></td><td>Type</td><td><a href="#type-12">uint64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-13"><td>#13</td><td><code>uintptr</code></td><td>Type</td><td><a href="#type-13">uintptr</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-14"><td>#14</td><td><code>float32</code></td><td>Type</td><td><a href="#type-14">float32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-15"><td>#15</td><td><code>float64</code></td><td>Type</td><td><a href="#type-15">float64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-16"><td>#16</td><td><code>complex64</code></td><td>Type</td><td><a href="#type-16">complex64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-17"><td>#17</td><td><code>complex128</code></td><td>Type</td><td><a href="#type-17">complex128</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-18"><td>#18</td><td><code>any</code></td><td>Type</td><td><a href="#type-18">any</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-19"><td>#19</td><td><code>error</code></td><td>Type</td><td><a href="#type-19">error</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-20"><td>#20</td><td><code>comparable</code></td><td>Type</td><td><a href="#type-20">comparable</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-21"><td>#21</td><td><code>byte</code></td><td>Type</td><td><a href="#type-21">byte</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-22"><td>#22</td><td><code>rune</code></td><td>Type</td><td><a href="#type-22">rune</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-23"><td>#23</td><td><code>true</code></td><td>Constant</td><td><a href="#type-28">untyped bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-24"><td>#24</td><td><code>false</code></td><td>Constant</td><td><a href="#type-28">untyped bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-25"><td>#25</td><td><code>iota</code></td><td>Constant</td><td><a href="#type-23">untyped int</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-26"><td>#26</td><td><code>nil</code></td><td>Builtin</td><td><a href="#type-29">untyped nil</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-27"><td>#27</td><td><code>append</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-28"><td>#28</td><td><code>cap</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-29"><td>#29</td><td><code>clear</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-30"><td>#30</td><td><code>close</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-31"><td>#31</td><td><code>complex</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-32"><td>#32</td><td><code>copy</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-33"><td>#33</td><td><code>delete</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-34"><td>#34</td><td><code>imag</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-35"><td>#35</td><td><code>len</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-36"><td>#36</td><td><code>make</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-37"><td>#37</td><td><code>max</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-38"><td>#38</td><td><code>min</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-39"><td>#39</td><td><code>new</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-40"><td>#40</td><td><code>panic</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-41"><td>#41</td><td><code>print</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-42"><td>#42</td><td><code>println</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-43"><td>#43</td><td><code>real</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-44"><td>#44</td><td><code>recover</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+</tbody></table></div>
+</details><h2 id="scopes">Области видимости</h2>
+<div class="table"><table><thead><tr><th>Область</th><th>Родительская</th><th>Символы</th><th>Узел AST</th></tr></thead><tbody>
+<tr id="scope-1"><td style="padding-inline-start:1rem">#1 Universe</td><td><span class="muted">—</span></td><td><a href="#universe-symbols">44 предопределённых имён</a></td><td></td></tr>
+<tr id="scope-2"><td style="padding-inline-start:2rem">#2 Package</td><td><a href="#scope-1">#1</a></td><td><a href="#symbol-45">Record</a>, <a href="#symbol-46">Alias</a>, <a href="#symbol-47">Distinct</a>, <a href="#symbol-48">Reader</a>, <a href="#symbol-49">Buffer</a>, <a href="#symbol-50">Packet</a>, <a href="#symbol-51">Registry</a>, <a href="#symbol-52">Callback</a>, <a href="#symbol-53">Queue</a>, <a href="#symbol-54">identity</a>, <a href="#symbol-55">inspect</a></td><td>1:1 <a href="../../trees/semantic/types_methods.html#n2">AST #2</a></td></tr>
+<tr id="scope-3"><td style="padding-inline-start:3rem">#3 File</td><td><a href="#scope-2">#2</a></td><td></td><td>1:1 <a href="../../trees/semantic/types_methods.html#n1">AST #1</a></td></tr>
+<tr id="scope-4"><td style="padding-inline-start:4rem">#4 Members</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-56">Name</a>, <a href="#symbol-57">Count</a>, <a href="#symbol-58">Next</a></td><td>3:13 <a href="../../trees/semantic/types_methods.html#n7">AST #7</a></td></tr>
+<tr id="scope-5"><td style="padding-inline-start:4rem">#5 Members</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-62">Read</a></td><td>10:13 <a href="../../trees/semantic/types_methods.html#n39">AST #39</a></td></tr>
+<tr id="scope-6"><td style="padding-inline-start:4rem">#6 Signature</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-59">p</a>, <a href="#symbol-60">n</a>, <a href="#symbol-61">err</a></td><td>10:29 <a href="../../trees/semantic/types_methods.html#n42">AST #42</a></td></tr>
+<tr id="scope-7"><td style="padding-inline-start:4rem">#7 TypeParameters</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-63">T</a></td><td>12:12 <a href="../../trees/semantic/types_methods.html#n71">AST #71</a></td></tr>
+<tr id="scope-8"><td style="padding-inline-start:5rem">#8 Members</td><td><a href="#scope-7">#7</a></td><td><a href="#symbol-64">Value</a></td><td>12:20 <a href="../../trees/semantic/types_methods.html#n77">AST #77</a></td></tr>
+<tr id="scope-9"><td style="padding-inline-start:4rem">#9 Signature</td><td><a href="#scope-3">#3</a></td><td></td><td>14:19 <a href="../../trees/semantic/types_methods.html#n96">AST #96</a></td></tr>
+<tr id="scope-10"><td style="padding-inline-start:4rem">#10 Function</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-65">r</a>, <a href="#symbol-66">x</a>, <a href="#symbol-67">y</a>, <a href="#symbol-68">tags</a>, <a href="#symbol-69">old</a></td><td>17:1 <a href="../../trees/semantic/types_methods.html#n111">AST #111</a></td></tr>
+<tr id="scope-11"><td style="padding-inline-start:4rem">#11 Members</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-70">Update</a></td><td>17:1 <a href="../../trees/semantic/types_methods.html#n111">AST #111</a></td></tr>
+<tr id="scope-12"><td style="padding-inline-start:4rem">#12 Function</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-71">T</a>, <a href="#symbol-72">U</a>, <a href="#symbol-73">p</a>, <a href="#symbol-74">value</a></td><td>25:1 <a href="../../trees/semantic/types_methods.html#n161">AST #161</a></td></tr>
+<tr id="scope-13"><td style="padding-inline-start:4rem">#13 Members</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-75">Convert</a></td><td>25:1 <a href="../../trees/semantic/types_methods.html#n161">AST #161</a></td></tr>
+<tr id="scope-14"><td style="padding-inline-start:4rem">#14 Function</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-76">T</a>, <a href="#symbol-77">x</a></td><td>26:1 <a href="../../trees/semantic/types_methods.html#n191">AST #191</a></td></tr>
+<tr id="scope-15"><td style="padding-inline-start:4rem">#15 Function</td><td><a href="#scope-3">#3</a></td><td><a href="#symbol-78">r</a>, <a href="#symbol-79">list</a>, <a href="#symbol-80">index</a>, <a href="#symbol-81">n</a>, <a href="#symbol-82">m</a>, <a href="#symbol-83">a</a>, <a href="#symbol-84">f</a></td><td>28:1 <a href="../../trees/semantic/types_methods.html#n214">AST #214</a></td></tr>
+</tbody></table></div>
+<h2 id="types">Типы</h2>
+<div class="table"><table><thead><tr><th>ID</th><th>Тип</th><th>Категория</th><th>Структура</th><th>Позиция</th></tr></thead><tbody>
+<tr id="type-30"><td>#30</td><td><code>Record</code></td><td>Named</td><td>Правая часть <a href="#type-39">struct {…}</a><br>Underlying <a href="#type-39">struct {…}</a><br><a href="#members-30">Поля и методы</a></td><td>3:6 <a href="../../trees/semantic/types_methods.html#n5">AST #5</a></td></tr>
+<tr id="type-31"><td>#31</td><td><code>Alias</code></td><td>Alias</td><td>Цель <a href="#type-30">Record</a></td><td>8:6 <a href="../../trees/semantic/types_methods.html#n27">AST #27</a></td></tr>
+<tr id="type-32"><td>#32</td><td><code>Distinct</code></td><td>Named</td><td>Правая часть <a href="#type-31">Alias</a><br>Underlying <a href="#type-39">struct {…}</a></td><td>9:6 <a href="../../trees/semantic/types_methods.html#n32">AST #32</a></td></tr>
+<tr id="type-33"><td>#33</td><td><code>Reader</code></td><td>Named</td><td>Правая часть <a href="#type-41">interface {…}</a><br>Underlying <a href="#type-41">interface {…}</a></td><td>10:6 <a href="../../trees/semantic/types_methods.html#n37">AST #37</a></td></tr>
+<tr id="type-34"><td>#34</td><td><code>Buffer</code></td><td>Named</td><td>Правая часть <a href="#type-44">[3]byte</a><br>Underlying <a href="#type-44">[3]byte</a></td><td>11:6 <a href="../../trees/semantic/types_methods.html#n62">AST #62</a></td></tr>
+<tr id="type-35"><td>#35</td><td><code>Packet</code></td><td>Named</td><td>Правая часть <a href="#type-46">struct {…}</a><br>Underlying <a href="#type-46">struct {…}</a><br>Параметры <a href="#type-45">T</a><br><a href="#members-35">Поля и методы</a></td><td>12:6 <a href="../../trees/semantic/types_methods.html#n69">AST #69</a></td></tr>
+<tr id="type-36"><td>#36</td><td><code>Registry</code></td><td>Named</td><td>Правая часть <a href="#type-47">map[string]*Record</a><br>Underlying <a href="#type-47">map[string]*Record</a></td><td>13:6 <a href="../../trees/semantic/types_methods.html#n84">AST #84</a></td></tr>
+<tr id="type-37"><td>#37</td><td><code>Callback</code></td><td>Named</td><td>Правая часть <a href="#type-48">func(int) (string)</a><br>Underlying <a href="#type-48">func(int) (string)</a></td><td>14:6 <a href="../../trees/semantic/types_methods.html#n93">AST #93</a></td></tr>
+<tr id="type-38"><td>#38</td><td><code>Queue</code></td><td>Named</td><td>Правая часть <a href="#type-49">chan&lt;- Record</a><br>Underlying <a href="#type-49">chan&lt;- Record</a></td><td>15:6 <a href="../../trees/semantic/types_methods.html#n106">AST #106</a></td></tr>
+<tr id="type-39"><td>#39</td><td><code>struct {…}</code></td><td>Struct</td><td><br><a href="#members-39">Поля и методы</a></td><td>3:13 <a href="../../trees/semantic/types_methods.html#n7">AST #7</a></td></tr>
+<tr id="type-40"><td>#40</td><td><code>*Record</code></td><td>Pointer</td><td>Базовый тип <a href="#type-30">Record</a></td><td>6:10 <a href="../../trees/semantic/types_methods.html#n23">AST #23</a></td></tr>
+<tr id="type-41"><td>#41</td><td><code>interface {…}</code></td><td>Interface</td><td><br><a href="#members-41">Поля и методы</a></td><td>10:13 <a href="../../trees/semantic/types_methods.html#n39">AST #39</a></td></tr>
+<tr id="type-42"><td>#42</td><td><code>[]byte</code></td><td>Slice</td><td>Базовый тип <a href="#type-21">byte</a></td><td>10:32 <a href="../../trees/semantic/types_methods.html#n47">AST #47</a></td></tr>
+<tr id="type-43"><td>#43</td><td><code>func(p []byte) (n int, err error)</code></td><td>Function</td><td></td><td>10:29 <a href="../../trees/semantic/types_methods.html#n42">AST #42</a></td></tr>
+<tr id="type-44"><td>#44</td><td><code>[3]byte</code></td><td>Array</td><td>Базовый тип <a href="#type-21">byte</a><br>Длина 11:14 <a href="../../trees/semantic/types_methods.html#n65">AST #65</a></td><td>11:13 <a href="../../trees/semantic/types_methods.html#n64">AST #64</a></td></tr>
+<tr id="type-45"><td>#45</td><td><code>T</code></td><td>Parameter</td><td>Ограничение <a href="#type-18">any</a></td><td>12:13 <a href="../../trees/semantic/types_methods.html#n74">AST #74</a></td></tr>
+<tr id="type-46"><td>#46</td><td><code>struct {…}</code></td><td>Struct</td><td><br><a href="#members-46">Поля и методы</a></td><td>12:20 <a href="../../trees/semantic/types_methods.html#n77">AST #77</a></td></tr>
+<tr id="type-47"><td>#47</td><td><code>map[string]*Record</code></td><td>Map</td><td>Базовый тип <a href="#type-40">*Record</a><br>Ключ <a href="#type-2">string</a></td><td>13:15 <a href="../../trees/semantic/types_methods.html#n86">AST #86</a></td></tr>
+<tr id="type-48"><td>#48</td><td><code>func(int) (string)</code></td><td>Function</td><td></td><td>14:19 <a href="../../trees/semantic/types_methods.html#n96">AST #96</a></td></tr>
+<tr id="type-49"><td>#49</td><td><code>chan&lt;- Record</code></td><td>Channel</td><td>Базовый тип <a href="#type-30">Record</a></td><td>15:12 <a href="../../trees/semantic/types_methods.html#n108">AST #108</a></td></tr>
+<tr id="type-50"><td>#50</td><td><code>func(x int, y int, tags ...string) (old int)</code></td><td>Function</td><td></td><td>17:24 <a href="../../trees/semantic/types_methods.html#n118">AST #118</a></td></tr>
+<tr id="type-51"><td>#51</td><td><code>[]string</code></td><td>Slice</td><td>Базовый тип <a href="#type-2">string</a></td><td>17:35 <a href="../../trees/semantic/types_methods.html#n126">AST #126</a></td></tr>
+<tr id="type-52"><td>#52</td><td><code>T</code></td><td>Parameter</td><td>Ограничение <a href="#type-18">any</a></td><td>25:16 <a href="../../trees/semantic/types_methods.html#n168">AST #168</a></td></tr>
+<tr id="type-53"><td>#53</td><td><code>Packet[T]</code></td><td>Instance</td><td>Базовый тип <a href="#type-35">Packet</a><br>Компоненты <a href="#type-52">T</a></td><td>25:9 <a href="../../trees/semantic/types_methods.html#n164">AST #164</a></td></tr>
+<tr id="type-54"><td>#54</td><td><code>U</code></td><td>Parameter</td><td>Ограничение <a href="#type-18">any</a></td><td>25:28 <a href="../../trees/semantic/types_methods.html#n173">AST #173</a></td></tr>
+<tr id="type-55"><td>#55</td><td><code>func(value U) (U)</code></td><td>Function</td><td><br>Параметры <a href="#type-54">U</a></td><td>25:34 <a href="../../trees/semantic/types_methods.html#n176">AST #176</a></td></tr>
+<tr id="type-56"><td>#56</td><td><code>T</code></td><td>Parameter</td><td>Ограничение <a href="#type-18">any</a></td><td>26:15 <a href="../../trees/semantic/types_methods.html#n196">AST #196</a></td></tr>
+<tr id="type-57"><td>#57</td><td><code>func(x T) (T)</code></td><td>Function</td><td><br>Параметры <a href="#type-56">T</a></td><td>26:21 <a href="../../trees/semantic/types_methods.html#n199">AST #199</a></td></tr>
+<tr id="type-58"><td>#58</td><td><code>[]int</code></td><td>Slice</td><td>Базовый тип <a href="#type-3">int</a></td><td>28:28 <a href="../../trees/semantic/types_methods.html#n226">AST #226</a></td></tr>
+<tr id="type-59"><td>#59</td><td><code>func(r Alias, list []int, index int)</code></td><td>Function</td><td></td><td>28:13 <a href="../../trees/semantic/types_methods.html#n216">AST #216</a></td></tr>
+<tr id="type-60"><td>#60</td><td><code>func(x T) (T)[int]</code></td><td>Instance</td><td>Базовый тип <a href="#type-57">func(x T) (T)</a><br>Компоненты <a href="#type-3">int</a></td><td>32:10 <a href="../../trees/semantic/types_methods.html#n261">AST #261</a></td></tr>
+</tbody></table></div>
+<details><summary>Предопределённые и нетипизированные типы</summary><div class="table"><table><thead><tr><th>ID</th><th>Тип</th><th>Категория</th><th>Структура</th><th>Позиция</th></tr></thead><tbody>
+<tr id="type-1"><td>#1</td><td><code>bool</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-2"><td>#2</td><td><code>string</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-3"><td>#3</td><td><code>int</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-4"><td>#4</td><td><code>int8</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-5"><td>#5</td><td><code>int16</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-6"><td>#6</td><td><code>int32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-7"><td>#7</td><td><code>int64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-8"><td>#8</td><td><code>uint</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-9"><td>#9</td><td><code>uint8</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-10"><td>#10</td><td><code>uint16</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-11"><td>#11</td><td><code>uint32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-12"><td>#12</td><td><code>uint64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-13"><td>#13</td><td><code>uintptr</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-14"><td>#14</td><td><code>float32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-15"><td>#15</td><td><code>float64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-16"><td>#16</td><td><code>complex64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-17"><td>#17</td><td><code>complex128</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-18"><td>#18</td><td><code>any</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-19"><td>#19</td><td><code>error</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-20"><td>#20</td><td><code>comparable</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-21"><td>#21</td><td><code>byte</code></td><td>Alias</td><td>Цель <a href="#type-9">uint8</a></td><td></td></tr>
+<tr id="type-22"><td>#22</td><td><code>rune</code></td><td>Alias</td><td>Цель <a href="#type-6">int32</a></td><td></td></tr>
+<tr id="type-23"><td>#23</td><td><code>untyped int</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-24"><td>#24</td><td><code>untyped rune</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-25"><td>#25</td><td><code>untyped float</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-26"><td>#26</td><td><code>untyped complex</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-27"><td>#27</td><td><code>untyped string</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-28"><td>#28</td><td><code>untyped bool</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-29"><td>#29</td><td><code>untyped nil</code></td><td>Untyped</td><td></td><td></td></tr>
+</tbody></table></div>
+</details><h2 id="members">Поля и методы</h2>
+<h3 id="members-30"><a href="#type-30">Record</a> · #30</h3>
+<div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Тег</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-70">Update</a></td><td>Method</td><td><a href="#type-50">func(x int, y int, tags ...string) (old int)</a></td><td><code></code></td><td>17:18 <a href="../../trees/semantic/types_methods.html#n117">AST #117</a></td></tr>
+</tbody></table></div>
+<h3 id="members-35"><a href="#type-35">Packet</a> · #35</h3>
+<div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Тег</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-75">Convert</a></td><td>Method</td><td><a href="#type-55">func(value U) (U)</a></td><td><code></code></td><td>25:20 <a href="../../trees/semantic/types_methods.html#n169">AST #169</a></td></tr>
+</tbody></table></div>
+<h3 id="members-39"><a href="#type-39">struct {…}</a> · #39</h3>
+<div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Тег</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-56">Name</a></td><td>Field</td><td><a href="#type-2">string</a></td><td><code>&quot;json:\&quot;name\&quot;&quot;</code></td><td>4:5 <a href="../../trees/semantic/types_methods.html#n10">AST #10</a></td></tr>
+<tr><td><a href="#symbol-57">Count</a></td><td>Field</td><td><a href="#type-3">int</a></td><td><code></code></td><td>5:5 <a href="../../trees/semantic/types_methods.html#n17">AST #17</a></td></tr>
+<tr><td><a href="#symbol-58">Next</a></td><td>Field</td><td><a href="#type-40">*Record</a></td><td><code></code></td><td>6:5 <a href="../../trees/semantic/types_methods.html#n22">AST #22</a></td></tr>
+</tbody></table></div>
+<h3 id="members-41"><a href="#type-41">interface {…}</a> · #41</h3>
+<div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Тег</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-62">Read</a></td><td>Method</td><td><a href="#type-43">func(p []byte) (n int, err error)</a></td><td><code></code></td><td>10:25 <a href="../../trees/semantic/types_methods.html#n41">AST #41</a></td></tr>
+</tbody></table></div>
+<h3 id="members-46"><a href="#type-46">struct {…}</a> · #46</h3>
+<div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Тег</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-64">Value</a></td><td>Field</td><td><a href="#type-45">T</a></td><td><code></code></td><td>12:29 <a href="../../trees/semantic/types_methods.html#n80">AST #80</a></td></tr>
+</tbody></table></div>
+<h2 id="functions">Функции и методы</h2>
+<article id="function-1"><h3>Update · #1</h3><p><a href="#type-50">func(x int, y int, tags ...string) (old int)</a> · 17:1 <a href="../../trees/semantic/types_methods.html#n111">AST #111</a> · <a href="#type-30">Record</a></p><div class="table"><table><thead><tr><th>Роль</th><th>Имя</th><th>Тип</th><th>Позиция</th></tr></thead><tbody>
+<tr><td>Receiver</td><td><a href="#symbol-65">r</a></td><td><a href="#type-40">*Record</a></td><td>17:7 <a href="../../trees/semantic/types_methods.html#n113">AST #113</a></td></tr>
+<tr><td>Parameter 1</td><td><a href="#symbol-66">x</a></td><td><a href="#type-3">int</a></td><td>17:25 <a href="../../trees/semantic/types_methods.html#n122">AST #122</a></td></tr>
+<tr><td>Parameter 2</td><td><a href="#symbol-67">y</a></td><td><a href="#type-3">int</a></td><td>17:28 <a href="../../trees/semantic/types_methods.html#n123">AST #123</a></td></tr>
+<tr><td>Parameter 3</td><td><a href="#symbol-68">tags</a></td><td>...<a href="#type-2">string</a></td><td>17:35 <a href="../../trees/semantic/types_methods.html#n128">AST #128</a></td></tr>
+<tr><td>Result 1</td><td><a href="#symbol-69">old</a></td><td><a href="#type-3">int</a></td><td>17:52 <a href="../../trees/semantic/types_methods.html#n134">AST #134</a></td></tr>
+</tbody></table></div>
+</article><article id="function-2"><h3>Convert · #2</h3><p><a href="#type-55">func(value U) (U)</a> · 25:1 <a href="../../trees/semantic/types_methods.html#n161">AST #161</a> · <a href="#type-35">Packet</a><br>Параметры типов <a href="#type-54">U</a></p><div class="table"><table><thead><tr><th>Роль</th><th>Имя</th><th>Тип</th><th>Позиция</th></tr></thead><tbody>
+<tr><td>Receiver</td><td><a href="#symbol-73">p</a></td><td><a href="#type-53">Packet[T]</a></td><td>25:7 <a href="../../trees/semantic/types_methods.html#n163">AST #163</a></td></tr>
+<tr><td>Parameter 1</td><td><a href="#symbol-74">value</a></td><td><a href="#type-54">U</a></td><td>25:35 <a href="../../trees/semantic/types_methods.html#n180">AST #180</a></td></tr>
+<tr><td>Result 1</td><td>—</td><td><a href="#type-54">U</a></td><td>25:44 <a href="../../trees/semantic/types_methods.html#n184">AST #184</a></td></tr>
+</tbody></table></div>
+</article><article id="function-3"><h3>identity · #3</h3><p><a href="#type-57">func(x T) (T)</a> · 26:1 <a href="../../trees/semantic/types_methods.html#n191">AST #191</a><br>Параметры типов <a href="#type-56">T</a></p><div class="table"><table><thead><tr><th>Роль</th><th>Имя</th><th>Тип</th><th>Позиция</th></tr></thead><tbody>
+<tr><td>Parameter 1</td><td><a href="#symbol-77">x</a></td><td><a href="#type-56">T</a></td><td>26:22 <a href="../../trees/semantic/types_methods.html#n203">AST #203</a></td></tr>
+<tr><td>Result 1</td><td>—</td><td><a href="#type-56">T</a></td><td>26:27 <a href="../../trees/semantic/types_methods.html#n207">AST #207</a></td></tr>
+</tbody></table></div>
+</article><article id="function-4"><h3>inspect · #4</h3><p><a href="#type-59">func(r Alias, list []int, index int)</a> · 28:1 <a href="../../trees/semantic/types_methods.html#n214">AST #214</a></p><div class="table"><table><thead><tr><th>Роль</th><th>Имя</th><th>Тип</th><th>Позиция</th></tr></thead><tbody>
+<tr><td>Parameter 1</td><td><a href="#symbol-78">r</a></td><td><a href="#type-31">Alias</a></td><td>28:14 <a href="../../trees/semantic/types_methods.html#n220">AST #220</a></td></tr>
+<tr><td>Parameter 2</td><td><a href="#symbol-79">list</a></td><td><a href="#type-58">[]int</a></td><td>28:23 <a href="../../trees/semantic/types_methods.html#n225">AST #225</a></td></tr>
+<tr><td>Parameter 3</td><td><a href="#symbol-80">index</a></td><td><a href="#type-3">int</a></td><td>28:35 <a href="../../trees/semantic/types_methods.html#n231">AST #231</a></td></tr>
+</tbody></table></div>
+</article><h2 id="locals">Локальные переменные и параметры</h2>
+<h3><a href="#function-1">Update</a></h3><div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-65">r</a></td><td>Receiver</td><td><a href="#type-40">*Record</a></td><td><a href="#scope-10">Function</a></td><td>17:7 <a href="../../trees/semantic/types_methods.html#n113">AST #113</a></td></tr>
+<tr><td><a href="#symbol-66">x</a></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:25 <a href="../../trees/semantic/types_methods.html#n122">AST #122</a></td></tr>
+<tr><td><a href="#symbol-67">y</a></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:28 <a href="../../trees/semantic/types_methods.html#n123">AST #123</a></td></tr>
+<tr><td><a href="#symbol-68">tags</a></td><td>Parameter</td><td><a href="#type-51">[]string</a></td><td><a href="#scope-10">Function</a></td><td>17:35 <a href="../../trees/semantic/types_methods.html#n128">AST #128</a></td></tr>
+<tr><td><a href="#symbol-69">old</a></td><td>Result</td><td><a href="#type-3">int</a></td><td><a href="#scope-10">Function</a></td><td>17:52 <a href="../../trees/semantic/types_methods.html#n134">AST #134</a></td></tr>
+</tbody></table></div>
+<h3><a href="#function-2">Convert</a></h3><div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-73">p</a></td><td>Receiver</td><td><a href="#type-53">Packet[T]</a></td><td><a href="#scope-12">Function</a></td><td>25:7 <a href="../../trees/semantic/types_methods.html#n163">AST #163</a></td></tr>
+<tr><td><a href="#symbol-74">value</a></td><td>Parameter</td><td><a href="#type-54">U</a></td><td><a href="#scope-12">Function</a></td><td>25:35 <a href="../../trees/semantic/types_methods.html#n180">AST #180</a></td></tr>
+</tbody></table></div>
+<h3><a href="#function-3">identity</a></h3><div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-77">x</a></td><td>Parameter</td><td><a href="#type-56">T</a></td><td><a href="#scope-14">Function</a></td><td>26:22 <a href="../../trees/semantic/types_methods.html#n203">AST #203</a></td></tr>
+</tbody></table></div>
+<h3><a href="#function-4">inspect</a></h3><div class="table"><table><thead><tr><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr><td><a href="#symbol-78">r</a></td><td>Parameter</td><td><a href="#type-31">Alias</a></td><td><a href="#scope-15">Function</a></td><td>28:14 <a href="../../trees/semantic/types_methods.html#n220">AST #220</a></td></tr>
+<tr><td><a href="#symbol-79">list</a></td><td>Parameter</td><td><a href="#type-58">[]int</a></td><td><a href="#scope-15">Function</a></td><td>28:23 <a href="../../trees/semantic/types_methods.html#n225">AST #225</a></td></tr>
+<tr><td><a href="#symbol-80">index</a></td><td>Parameter</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>28:35 <a href="../../trees/semantic/types_methods.html#n231">AST #231</a></td></tr>
+<tr><td><a href="#symbol-81">n</a></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>29:5 <a href="../../trees/semantic/types_methods.html#n237">AST #237</a></td></tr>
+<tr><td><a href="#symbol-82">m</a></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>30:5 <a href="../../trees/semantic/types_methods.html#n244">AST #244</a></td></tr>
+<tr><td><a href="#symbol-83">a</a></td><td>Variable</td><td><a href="#type-3">int</a></td><td><a href="#scope-15">Function</a></td><td>31:5 <a href="../../trees/semantic/types_methods.html#n252">AST #252</a></td></tr>
+<tr><td><a href="#symbol-84">f</a></td><td>Variable</td><td><a href="#type-60">func(x T) (T)[int]</a></td><td><a href="#scope-15">Function</a></td><td>32:5 <a href="../../trees/semantic/types_methods.html#n259">AST #259</a></td></tr>
+</tbody></table></div>
+<h2 id="constants">Константы</h2>
+<p class="muted">Нет именованных констант.</p><h2 id="references">Связи с AST</h2>
+<div class="table"><table><thead><tr><th>Узел</th><th>Роль</th><th>Символ</th><th>Тип</th><th>Область</th></tr></thead><tbody>
+<tr><td><a href="../../trees/semantic/types_methods.html#n1">AST #1</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n4">AST #4</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n5">AST #5</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n7">AST #7</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-39">struct {…}</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n8">AST #8</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-2">string</a></td><td><a href="#scope-4">#4</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n11">AST #11</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-2">string</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n12">AST #12</a></td><td>Type</td><td><a href="#symbol-2">string</a></td><td><a href="#type-2">string</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n15">AST #15</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-4">#4</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n18">AST #18</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n19">AST #19</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n20">AST #20</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-40">*Record</a></td><td><a href="#scope-4">#4</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n23">AST #23</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-40">*Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n24">AST #24</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n25">AST #25</a></td><td>Type</td><td><a href="#symbol-45">Record</a></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n26">AST #26</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n27">AST #27</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n29">AST #29</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n30">AST #30</a></td><td>Type</td><td><a href="#symbol-45">Record</a></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n31">AST #31</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n32">AST #32</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n34">AST #34</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-31">Alias</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n35">AST #35</a></td><td>Type</td><td><a href="#symbol-46">Alias</a></td><td><a href="#type-31">Alias</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n36">AST #36</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n37">AST #37</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n39">AST #39</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-41">interface {…}</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n42">AST #42</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-43">func(p []byte) (n int, err error)</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n47">AST #47</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-42">[]byte</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n48">AST #48</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-21">byte</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n49">AST #49</a></td><td>Type</td><td><a href="#symbol-21">byte</a></td><td><a href="#type-21">byte</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n54">AST #54</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n55">AST #55</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n59">AST #59</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-19">error</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n60">AST #60</a></td><td>Type</td><td><a href="#symbol-19">error</a></td><td><a href="#type-19">error</a></td><td><a href="#scope-6">#6</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n61">AST #61</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n62">AST #62</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n64">AST #64</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-44">[3]byte</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n65">AST #65</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-23">untyped int</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n66">AST #66</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-21">byte</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n67">AST #67</a></td><td>Type</td><td><a href="#symbol-21">byte</a></td><td><a href="#type-21">byte</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n68">AST #68</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n69">AST #69</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n75">AST #75</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-18">any</a></td><td><a href="#scope-7">#7</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n76">AST #76</a></td><td>Type</td><td><a href="#symbol-18">any</a></td><td><a href="#type-18">any</a></td><td><a href="#scope-7">#7</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n77">AST #77</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-46">struct {…}</a></td><td><a href="#scope-7">#7</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n78">AST #78</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-45">T</a></td><td><a href="#scope-8">#8</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n81">AST #81</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-45">T</a></td><td><a href="#scope-7">#7</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n82">AST #82</a></td><td>Type</td><td><a href="#symbol-63">T</a></td><td><a href="#type-45">T</a></td><td><a href="#scope-7">#7</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n83">AST #83</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n84">AST #84</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n86">AST #86</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-47">map[string]*Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n87">AST #87</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-2">string</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n88">AST #88</a></td><td>Type</td><td><a href="#symbol-2">string</a></td><td><a href="#type-2">string</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n89">AST #89</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-40">*Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n90">AST #90</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n91">AST #91</a></td><td>Type</td><td><a href="#symbol-45">Record</a></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n92">AST #92</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n93">AST #93</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n95">AST #95</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-48">func(int) (string)</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n96">AST #96</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-48">func(int) (string)</a></td><td><a href="#scope-9">#9</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n99">AST #99</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-9">#9</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n100">AST #100</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-9">#9</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n103">AST #103</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-2">string</a></td><td><a href="#scope-9">#9</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n104">AST #104</a></td><td>Type</td><td><a href="#symbol-2">string</a></td><td><a href="#type-2">string</a></td><td><a href="#scope-9">#9</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n105">AST #105</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n106">AST #106</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n108">AST #108</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-49">chan&lt;- Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n109">AST #109</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n110">AST #110</a></td><td>Type</td><td><a href="#symbol-45">Record</a></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n111">AST #111</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-50">func(x int, y int, tags ...string) (old int)</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n112">AST #112</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-40">*Record</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n116">AST #116</a></td><td>Type</td><td><a href="#symbol-45">Record</a></td><td><a href="#type-30">Record</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n118">AST #118</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-50">func(x int, y int, tags ...string) (old int)</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n124">AST #124</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n125">AST #125</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n129">AST #129</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-2">string</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n130">AST #130</a></td><td>Type</td><td><a href="#symbol-2">string</a></td><td><a href="#type-2">string</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n135">AST #135</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n136">AST #136</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n137">AST #137</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n138">AST #138</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n140">AST #140</a></td><td>Value</td><td><a href="#symbol-69">old</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n142">AST #142</a></td><td>Member</td><td><a href="#symbol-57">Count</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n143">AST #143</a></td><td>Value</td><td><a href="#symbol-65">r</a></td><td><a href="#type-40">*Record</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n144">AST #144</a></td><td>Member</td><td><a href="#symbol-57">Count</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n145">AST #145</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n147">AST #147</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n149">AST #149</a></td><td>Value</td><td><a href="#symbol-66">x</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n150">AST #150</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n152">AST #152</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n154">AST #154</a></td><td>Value</td><td><a href="#symbol-67">y</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n155">AST #155</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n157">AST #157</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n159">AST #159</a></td><td>Value</td><td><a href="#symbol-68">tags</a></td><td><a href="#type-51">[]string</a></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n160">AST #160</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-10">#10</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n161">AST #161</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-55">func(value U) (U)</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n162">AST #162</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-53">Packet[T]</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n165">AST #165</a></td><td>Type</td><td><a href="#symbol-50">Packet</a></td><td><a href="#type-35">Packet</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n174">AST #174</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-18">any</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n175">AST #175</a></td><td>Type</td><td><a href="#symbol-18">any</a></td><td><a href="#type-18">any</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n176">AST #176</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-55">func(value U) (U)</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n181">AST #181</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-54">U</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n182">AST #182</a></td><td>Type</td><td><a href="#symbol-72">U</a></td><td><a href="#type-54">U</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n185">AST #185</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-54">U</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n186">AST #186</a></td><td>Type</td><td><a href="#symbol-72">U</a></td><td><a href="#type-54">U</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n187">AST #187</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n188">AST #188</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n189">AST #189</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n190">AST #190</a></td><td>Value</td><td><a href="#symbol-74">value</a></td><td><a href="#type-54">U</a></td><td><a href="#scope-12">#12</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n191">AST #191</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-57">func(x T) (T)</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n197">AST #197</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-18">any</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n198">AST #198</a></td><td>Type</td><td><a href="#symbol-18">any</a></td><td><a href="#type-18">any</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n199">AST #199</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-57">func(x T) (T)</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n204">AST #204</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-56">T</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n205">AST #205</a></td><td>Type</td><td><a href="#symbol-76">T</a></td><td><a href="#type-56">T</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n208">AST #208</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-56">T</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n209">AST #209</a></td><td>Type</td><td><a href="#symbol-76">T</a></td><td><a href="#type-56">T</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n210">AST #210</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n211">AST #211</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n212">AST #212</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n213">AST #213</a></td><td>Value</td><td><a href="#symbol-77">x</a></td><td><a href="#type-56">T</a></td><td><a href="#scope-14">#14</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n214">AST #214</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-59">func(r Alias, list []int, index int)</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n216">AST #216</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-59">func(r Alias, list []int, index int)</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n221">AST #221</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-31">Alias</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n222">AST #222</a></td><td>Type</td><td><a href="#symbol-46">Alias</a></td><td><a href="#type-31">Alias</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n226">AST #226</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-58">[]int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n227">AST #227</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n228">AST #228</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n232">AST #232</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n233">AST #233</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n234">AST #234</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n235">AST #235</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n239">AST #239</a></td><td>Member</td><td><a href="#symbol-57">Count</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n240">AST #240</a></td><td>Value</td><td><a href="#symbol-78">r</a></td><td><a href="#type-31">Alias</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n241">AST #241</a></td><td>Member</td><td><a href="#symbol-57">Count</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n242">AST #242</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n246">AST #246</a></td><td>Conversion</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n247">AST #247</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n249">AST #249</a></td><td>Value</td><td><a href="#symbol-81">n</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n250">AST #250</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n254">AST #254</a></td><td>Index</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n255">AST #255</a></td><td>Value</td><td><a href="#symbol-79">list</a></td><td><a href="#type-58">[]int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n256">AST #256</a></td><td>Value</td><td><a href="#symbol-80">index</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n257">AST #257</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n261">AST #261</a></td><td>Instantiation</td><td><span class="muted">—</span></td><td><a href="#type-60">func(x T) (T)[int]</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n262">AST #262</a></td><td>Value</td><td><a href="#symbol-54">identity</a></td><td><a href="#type-57">func(x T) (T)</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n263">AST #263</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n264">AST #264</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n266">AST #266</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n268">AST #268</a></td><td>Value</td><td><a href="#symbol-81">n</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n269">AST #269</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n271">AST #271</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n273">AST #273</a></td><td>Value</td><td><a href="#symbol-82">m</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n274">AST #274</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n276">AST #276</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n278">AST #278</a></td><td>Value</td><td><a href="#symbol-83">a</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n279">AST #279</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n281">AST #281</a></td><td>Blank</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-15">#15</a></td></tr>
+<tr><td><a href="../../trees/semantic/types_methods.html#n283">AST #283</a></td><td>Value</td><td><a href="#symbol-84">f</a></td><td><a href="#type-60">func(x T) (T)[int]</a></td><td><a href="#scope-15">#15</a></td></tr>
+</tbody></table></div>
+</main></html>

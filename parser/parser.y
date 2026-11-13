@@ -3,7 +3,6 @@
     #include "SourceRange.h"
     struct AstNode;
     struct AstList;
-    struct AstCases;
     #include <string>
 
     // Координаты допускают перемещение вместе со стеком LR.
@@ -39,7 +38,6 @@
     const std::string* stringValue;
     AstNode* node;
     AstList* list;
-    AstCases* cases;
     const char* direction;
 }
 
@@ -135,7 +133,7 @@
 %token BODY_BRACE
 %token LEXICAL_ERROR
 
-/* Служебные приоритеты общих префиксов. */
+/* Служебные приоритеты: продолжение имени/сигнатуры и направление chan. */
 %precedence NAME_END EMPTY_SIGNATURE CHAN_BARE
 %precedence LEFT_PAREN
 /* Пять уровней бинарных операторов Go: от меньшего к большему. */
@@ -145,31 +143,33 @@
 %left PLUS MINUS BIT_OR BIT_XOR
 %left MULTIPLY DIVIDE MODULO LEFT_SHIFT RIGHT_SHIFT BIT_AND BIT_CLEAR
 %precedence IDENTIFIER KW_FUNC KW_INTERFACE KW_MAP KW_STRUCT KW_CHAN
-/* Цепочки a.b[i].c слева направо; nonassoc здесь не используется. */
+/* Постфиксные операции в цепочках a.b[i].c. */
 %left LEFT_BRACKET DOT
 %precedence CHANNEL_ARROW
 /* Значения нетерминалов */
 %type <node> import_declaration import_spec declaration variable_spec constant_spec
-%type <node> initialized_constant_spec type_spec type type_name non_name_type non_expression_type
+%type <node> initialized_constant_spec type_spec type unparenthesized_type type_name
+%type <node> non_name_type keyword_type non_expression_type
 %type <node> array_type pointer_type map_type struct_type field_declaration embedded_field
 %type <node> optional_struct_tag interface_type interface_element function_type channel_type
-%type <node> type_parameters type_terms type_term type_terms_tail function_declaration method_declaration
-%type <node> receiver receiver_type receiver_base_type receiver_name function_signature parameters
-%type <node> parameter_item variadic_parameter result result_parameters expression unary_expression
+%type <node> type_parameters type_parameter type_terms type_term type_terms_tail
+%type <node> function_declaration method_declaration
+%type <node> receiver function_signature parameters
+%type <node> parameter_item variadic_parameter result expression unary_expression
 %type <node> primary_expression literal string_literal arguments composite_literal composite_literal_type
 %type <node> literal_value literal_element literal_element_value if_statement optional_else for_statement
 %type <node> for_clause range_clause switch_statement expression_case_label type_case_label
 %type <node> select_case_label type_switch_guard type_case_list select_statement communication_clause
 %type <node> send_statement block loop_body statement simple_statement optional_simple_statement
-%type <node> post_statement optional_post_statement assignment labeled_statement identifier
-%type <node> identifier_list expression_list bracket_item bracket_group type_arguments optional_expression
+%type <node> assignment labeled_statement identifier
+%type <node> identifier_list expression_list bracket_item brackets nonempty_brackets optional_expression
 %type <list> imports import_spec_list declarations variable_spec_list constant_spec_list
-%type <list> constant_spec_list_tail type_spec_list field_declarations interface_elements
-%type <list> type_parameter_after_name type_parameter_after_constraint parameter_list
-%type <list> result_parameter_list argument_tail optional_literal_elements literal_elements
-%type <list> expression_switch_header statement_list bracket_arguments
-%type <cases> expression_cases expression_case_content type_cases type_case_content select_cases
-%type <cases> select_case_content
+%type <list> type_spec_list field_declarations interface_elements
+%type <list> type_parameter_list parameter_list
+%type <list> argument_list optional_literal_elements literal_elements
+%type <list> expression_switch_header statement_list terminated_statements bracket_arguments
+%type <list> expression_cases type_cases select_cases
+%type <list> expression_case_prefix type_case_prefix select_case_prefix
 %type <direction> chan_prefix
 %start program
 
@@ -183,11 +183,12 @@ imports: %empty { $$ = Ast::List(); }
        | imports import_declaration ";" { $$ = Ast::Append($1, $2); };
 
 import_declaration: KW_IMPORT import_spec { $$ = Ast::Node(K::Import, @$, {$2}); }
-                  | KW_IMPORT "(" import_spec_list ")" { $$ = Ast::Group(K::Import, @$, $3); };
+                  | KW_IMPORT "(" ")" { $$ = Ast::Node(K::Import, @$); }
+                  | KW_IMPORT "(" import_spec_list optional_semicolon ")" { $$ = Ast::Group(K::Import, @$, $3); };
 
-import_spec_list: %empty { $$ = Ast::List(); }
-                | import_spec ";" import_spec_list { $$ = Ast::Prepend($1, $3); }
-                | import_spec { $$ = Ast::List($1); };
+/* В группах ; разделяет элементы. Перед закрывающей скобкой он необязателен. */
+import_spec_list: import_spec { $$ = Ast::List($1); }
+                 | import_spec_list ";" import_spec { $$ = Ast::Append($1, $3); };
 
 import_spec: string_literal { $$ = Ast::Node(K::ImportSpec, @$, {$1}); }
            | "." string_literal { $$ = Ast::Node(K::DotImport, @$, {$2}); }
@@ -199,26 +200,24 @@ declarations: %empty { $$ = Ast::List(); }
             | declarations method_declaration ";" { $$ = Ast::Append($1, $2); };
 
 declaration: KW_VAR variable_spec { $$ = Ast::Node(K::VarDeclaration, @$, {$2}); }
-           | KW_VAR "(" variable_spec_list ")" { $$ = Ast::Group(K::VarDeclaration, @$, $3); }
+           | KW_VAR "(" ")" { $$ = Ast::Node(K::VarDeclaration, @$); }
+           | KW_VAR "(" variable_spec_list optional_semicolon ")" { $$ = Ast::Group(K::VarDeclaration, @$, $3); }
            | KW_CONST initialized_constant_spec { $$ = Ast::Node(K::ConstDeclaration, @$, {$2}); }
-           | KW_CONST "(" constant_spec_list ")" { $$ = Ast::Group(K::ConstDeclaration, @$, $3); }
+           | KW_CONST "(" ")" { $$ = Ast::Node(K::ConstDeclaration, @$); }
+           | KW_CONST "(" constant_spec_list optional_semicolon ")" { $$ = Ast::Group(K::ConstDeclaration, @$, $3); }
            | KW_TYPE type_spec { $$ = Ast::Node(K::TypeDeclaration, @$, {$2}); }
-           | KW_TYPE "(" type_spec_list ")" { $$ = Ast::Group(K::TypeDeclaration, @$, $3); };
+           | KW_TYPE "(" ")" { $$ = Ast::Node(K::TypeDeclaration, @$); }
+           | KW_TYPE "(" type_spec_list optional_semicolon ")" { $$ = Ast::Group(K::TypeDeclaration, @$, $3); };
 
-variable_spec_list: %empty { $$ = Ast::List(); }
-                  | variable_spec ";" variable_spec_list { $$ = Ast::Prepend($1, $3); }
-                  | variable_spec { $$ = Ast::List($1); };
+variable_spec_list: variable_spec { $$ = Ast::List($1); }
+                   | variable_spec_list ";" variable_spec { $$ = Ast::Append($1, $3); };
 
 variable_spec: identifier_list type { $$ = Ast::Node(K::VarSpec, @$, {$1, $2}); }
              | identifier_list type "=" expression_list { $$ = Ast::Node(K::VarSpec, @$, {$1, $2, $4}); }
              | identifier_list "=" expression_list { $$ = Ast::Node(K::VarSpec, @$, {$1, $3}); };
 
-constant_spec_list: %empty { $$ = Ast::List(); }
-                  | initialized_constant_spec constant_spec_list_tail { $$ = Ast::Prepend($1, $2); };
-
-constant_spec_list_tail: %empty { $$ = Ast::List(); }
-                       | ";" { $$ = Ast::List(); }
-                       | ";" constant_spec constant_spec_list_tail { $$ = Ast::Prepend($2, $3); };
+constant_spec_list: initialized_constant_spec { $$ = Ast::List($1); }
+                   | constant_spec_list ";" constant_spec { $$ = Ast::Append($1, $3); };
 
 constant_spec: initialized_constant_spec
              | identifier_list { $$ = Ast::Node(K::ConstSpec, @$, {$1}); };
@@ -226,47 +225,51 @@ constant_spec: initialized_constant_spec
 initialized_constant_spec: identifier_list type "=" expression_list { $$ = Ast::Node(K::ConstSpec, @$, {$1, $2, $4}); }
                          | identifier_list "=" expression_list { $$ = Ast::Node(K::ConstSpec, @$, {$1, $3}); };
 
-type_spec_list: %empty { $$ = Ast::List(); }
-              | type_spec ";" type_spec_list { $$ = Ast::Prepend($1, $3); }
-              | type_spec { $$ = Ast::List($1); };
+type_spec_list: type_spec { $$ = Ast::List($1); }
+               | type_spec_list ";" type_spec { $$ = Ast::Append($1, $3); };
 
 type_spec: identifier type { $$ = Ast::Node(K::TypeSpec, @$, {$1, $2}); }
          | identifier "=" type { $$ = Ast::Node(K::TypeAlias, @$, {$1, $3}); }
-         | identifier type_arguments "=" type { $$ = Ast::Node(K::TypeAlias, @$, {$1, $2, $4}); };
+         | identifier nonempty_brackets "=" type { $$ = Ast::Node(K::TypeAlias, @$, {$1, $2, $4}); };
 
 /* Типы */
-type: type_name
-    | pointer_type
-    | non_name_type
-    | "(" type ")" { $$ = Ast::Node(K::Parenthesized, @$, {$2}); };
+type: unparenthesized_type
+     | "(" type ")" { $$ = Ast::Node(K::Parenthesized, @$, {$2}); };
+
+unparenthesized_type: type_name
+                     | pointer_type
+                     | non_name_type;
 
 type_name: identifier %prec NAME_END { $$ = Ast::Node(K::NamedType, @$, {$1}); }
          | identifier "." identifier { $$ = Ast::Node(K::NamedType, @$, {Ast::Node(K::Selector, @$, {$1, $3})}); }
-         | identifier type_arguments { $$ = Ast::Node(K::NamedType, @$, {$1, $2}); }
-         | identifier "." identifier type_arguments { $$ = Ast::Node(K::NamedType, @$, {Ast::Node(K::Selector, Ast::Span(@1, @3), {$1, $3}), $4}); };
+         | identifier nonempty_brackets { $$ = Ast::Node(K::NamedType, @$, {$1, $2}); }
+         | identifier "." identifier nonempty_brackets { $$ = Ast::Node(K::NamedType, @$, {Ast::Node(K::Selector, Ast::Span(@1, @3), {$1, $3}), $4}); };
 
+/* Эти формы можно отличить от выражения по самому синтаксису. */
 non_name_type: array_type
-             | map_type
-             | struct_type
-             | interface_type
-             | function_type
-             | channel_type;
+             | keyword_type;
+
+keyword_type: map_type
+            | struct_type
+            | interface_type
+            | function_type
+            | channel_type;
 
 non_expression_type: non_name_type
                    | "*" non_expression_type { $$ = Ast::Node(K::PointerType, @$, {$2}); }
                    | "(" non_expression_type ")" { $$ = Ast::Node(K::Parenthesized, @$, {$2}); };
 
-array_type: bracket_group type { $$ = Ast::Node(K::ArrayType, @$, {$1, $2}); };
+array_type: brackets type { $$ = Ast::Node(K::ArrayType, @$, {$1, $2}); };
 
 pointer_type: "*" type { $$ = Ast::Node(K::PointerType, @$, {$2}); };
 
 map_type: KW_MAP "[" type "]" type { $$ = Ast::Node(K::MapType, @$, {$3, $5}); };
 
-struct_type: KW_STRUCT block_open field_declarations "}" { $$ = Ast::Group(K::StructType, @$, $3); };
+struct_type: KW_STRUCT block_open "}" { $$ = Ast::Node(K::StructType, @$); }
+             | KW_STRUCT block_open field_declarations optional_semicolon "}" { $$ = Ast::Group(K::StructType, @$, $3); };
 
-field_declarations: %empty { $$ = Ast::List(); }
-                  | field_declaration ";" field_declarations { $$ = Ast::Prepend($1, $3); }
-                  | field_declaration { $$ = Ast::List($1); };
+field_declarations: field_declaration { $$ = Ast::List($1); }
+                   | field_declarations ";" field_declaration { $$ = Ast::Append($1, $3); };
 
 field_declaration: identifier array_type optional_struct_tag { $$ = Ast::Node(K::Field, @$, {Ast::Node(K::Names, @1, {$1}), $2, $3}); }
                  | identifier_list type optional_struct_tag { $$ = Ast::Node(K::Field, @$, {$1, $2, $3}); }
@@ -278,11 +281,11 @@ embedded_field: type_name
 optional_struct_tag: %empty { $$ = nullptr; }
                    | string_literal { $$ = Ast::Node(K::StructTag, @$, {$1}); };
 
-interface_type: KW_INTERFACE "{" interface_elements "}" { $$ = Ast::Group(K::InterfaceType, @$, $3); };
+interface_type: KW_INTERFACE "{" "}" { $$ = Ast::Node(K::InterfaceType, @$); }
+                | KW_INTERFACE "{" interface_elements optional_semicolon "}" { $$ = Ast::Group(K::InterfaceType, @$, $3); };
 
-interface_elements: %empty { $$ = Ast::List(); }
-                  | interface_element ";" interface_elements { $$ = Ast::Prepend($1, $3); }
-                  | interface_element { $$ = Ast::List($1); };
+interface_elements: interface_element { $$ = Ast::List($1); }
+                   | interface_elements ";" interface_element { $$ = Ast::Append($1, $3); };
 
 interface_element: identifier function_signature { $$ = Ast::Node(K::InterfaceMethod, @$, {$1, $2}); }
                  | type_terms { $$ = $1; };
@@ -296,14 +299,15 @@ chan_prefix: KW_CHAN %prec CHAN_BARE { $$ = "chan"; }
            | KW_CHAN "<-" { $$ = "chan<-"; };
 
 /* Параметры типов */
-type_parameters: "[" identifier type_parameter_after_name "]" { $$ = Ast::Group(K::TypeParameters, @$, Ast::NameParameter($2, $3)); };
+type_parameters: "[" type_parameter_list "]" { $$ = Ast::Group(K::TypeParameters, @$, $2); }
+                | "[" type_parameter_list "," "]" { $$ = Ast::Group(K::TypeParameters, @$, Ast::TrailingComma($2)); };
 
-type_parameter_after_name: type_terms type_parameter_after_constraint { $$ = Ast::ParameterTail($1, $2); }
-                         | "," identifier type_parameter_after_name { $$ = Ast::ParameterTail(nullptr, Ast::NameParameter($2, $3)); };
+type_parameter_list: type_parameter { $$ = Ast::List($1); }
+                   | type_parameter_list "," type_parameter { $$ = Ast::Append($1, $3); };
 
-type_parameter_after_constraint: %empty { $$ = Ast::List(); }
-                               | "," { $$ = Ast::TrailingComma(Ast::List()); }
-                               | "," identifier type_parameter_after_name { $$ = Ast::NameParameter($2, $3); };
+/* Имена из T, U any получают общее ограничение при построении AST. */
+type_parameter: identifier { $$ = Ast::Node(K::TypeParameter, @$, {$1}); }
+              | identifier type_terms { $$ = Ast::Node(K::TypeParameter, @$, {$1, $2}); };
 
 type_terms: type_term
           | type_terms "|" type_term { $$ = Ast::Union(@$, $1, $3); };
@@ -311,6 +315,7 @@ type_terms: type_term
 type_term: type
          | "~" type { $$ = Ast::Node(K::Approximation, @$, {$2}, "~"); };
 
+/* Продолжение ограничения в общем префиксе квадратных скобок. */
 type_terms_tail: %empty { $$ = nullptr; }
                | "|" type_terms { $$ = $2; };
 
@@ -324,29 +329,18 @@ method_declaration: KW_FUNC receiver identifier function_signature block { $$ = 
                   | KW_FUNC receiver identifier type_parameters function_signature block { $$ = Ast::Node(K::Method, @$, {$2, $3, $4, $5, $6}); }
                   | KW_FUNC receiver identifier type_parameters function_signature { $$ = Ast::Node(K::Method, @$, {$2, $3, $4, $5}); };
 
-receiver: "(" receiver_type optional_trailing_comma ")" { $$ = Ast::Node(K::Receiver, @$, {$2}); }
-        | "(" identifier receiver_type optional_trailing_comma ")" { $$ = Ast::Node(K::Receiver, @$, {$2, $3}); };
-
-receiver_type: receiver_name
-             | "*" receiver_base_type { $$ = Ast::Node(K::PointerType, @$, {$2}); }
-             | "(" receiver_type ")" { $$ = Ast::Node(K::Parenthesized, @$, {$2}); };
-
-receiver_base_type: receiver_name
-                  | "(" receiver_base_type ")" { $$ = Ast::Node(K::Parenthesized, @$, {$2}); };
-
-receiver_name: identifier %prec NAME_END { $$ = Ast::Node(K::NamedType, @$, {$1}); }
-             | identifier "[" identifier_list optional_trailing_comma "]"
-               { $$ = Ast::Node(K::NamedType, @$, {$1, Ast::Node(K::TypeArguments, Ast::Span(@2, @5), {$3})}); };
+receiver: parameters { $$ = Ast::Receiver($1); };
 
 function_signature: parameters %prec EMPTY_SIGNATURE { $$ = Ast::Node(K::Signature, @$, {$1}); }
                   | parameters result { $$ = Ast::Node(K::Signature, @$, {$1, $2}); };
 
 parameters: "(" ")" { $$ = Ast::Node(K::Parameters, @$); }
-          | "(" parameter_list ")" { $$ = Ast::Group(K::Parameters, @$, $2); };
+           | "(" parameter_list optional_trailing_comma ")" { $$ = Ast::Group(K::Parameters, @$, $2); }
+           | "(" variadic_parameter optional_trailing_comma ")" { $$ = Ast::Node(K::Parameters, @$, {$2}); }
+           | "(" parameter_list "," variadic_parameter optional_trailing_comma ")" { $$ = Ast::Group(K::Parameters, @$, Ast::Append($2, $4)); };
 
-parameter_list: parameter_item optional_trailing_comma { $$ = Ast::List($1); }
-              | parameter_item "," parameter_list { $$ = Ast::Prepend($1, $3); }
-              | variadic_parameter optional_trailing_comma { $$ = Ast::List($1); };
+parameter_list: parameter_item { $$ = Ast::List($1); }
+               | parameter_list "," parameter_item { $$ = Ast::Append($1, $3); };
 
 parameter_item: type { $$ = Ast::Node(K::Parameter, @$, {$1}); }
               | identifier type { $$ = Ast::Node(K::Parameter, @$, {Ast::Node(K::Names, @1, {$1}), $2}); };
@@ -354,16 +348,10 @@ parameter_item: type { $$ = Ast::Node(K::Parameter, @$, {$1}); }
 variadic_parameter: identifier "..." type { $$ = Ast::Node(K::VariadicParameter, @$, {Ast::Node(K::Names, @1, {$1}), $3}); }
                   | "..." type { $$ = Ast::Node(K::VariadicParameter, @$, {$2}); };
 
-result: type_name { $$ = Ast::Node(K::Results, @$, {Ast::Node(K::Parameter, @1, {$1})}); }
-      | pointer_type { $$ = Ast::Node(K::Results, @$, {Ast::Node(K::Parameter, @1, {$1})}); }
-      | non_name_type { $$ = Ast::Node(K::Results, @$, {Ast::Node(K::Parameter, @1, {$1})}); }
-      | result_parameters { $$ = $1; };
-
-result_parameters: "(" ")" { $$ = Ast::Node(K::Results, @$); }
-                 | "(" result_parameter_list optional_trailing_comma ")" { $$ = Ast::Group(K::Results, @$, $2); };
-
-result_parameter_list: parameter_item { $$ = Ast::List($1); }
-                     | result_parameter_list "," parameter_item { $$ = Ast::Append($1, $3); };
+/* Результат в скобках разбирается как список параметров. */
+result: unparenthesized_type { $$ = Ast::Node(K::Results, @$, {Ast::Node(K::Parameter, @1, {$1})}); }
+       | "(" ")" { $$ = Ast::Node(K::Results, @$); }
+       | "(" parameter_list optional_trailing_comma ")" { $$ = Ast::Group(K::Results, @$, $2); };
 
 /* Выражения: приоритеты заданы через %left */
 expression: unary_expression
@@ -408,7 +396,7 @@ primary_expression: literal
                   | "(" non_expression_type ")" arguments { $$ = Ast::Call(@$, Ast::Node(K::Parenthesized, Ast::Span(@1, @3), {$2}), $4); }
                   | "(" non_expression_type ")" "." identifier
                     { $$ = Ast::Node(K::Selector, @$, {Ast::Node(K::Parenthesized, Ast::Span(@1, @3), {$2}), $5}); }
-                  | primary_expression type_arguments { $$ = Ast::Postfix(K::BracketExpression, @$, $1, {$2}); }
+                  | primary_expression nonempty_brackets { $$ = Ast::Postfix(K::BracketExpression, @$, $1, {$2}); }
                   | non_name_type "(" expression optional_trailing_comma ")" { $$ = Ast::Conversion(@$, $1, $3); }
                   | primary_expression literal_value { $$ = Ast::Node(K::CompositeLiteral, @$, {$1, $2}); };
 
@@ -429,14 +417,14 @@ string_literal: STRING_LITERAL { $$ = Ast::Text(K::StringLiteral, @$, $1); }
               | RAW_STRING_LITERAL { $$ = Ast::Text(K::RawStringLiteral, @$, $1); };
 
 arguments: "(" ")" { $$ = Ast::Node(K::Arguments, @$); }
-         | "(" expression argument_tail ")" { $$ = Ast::Group(K::Arguments, @$, Ast::Prepend($2, $3)); }
-         | "(" non_expression_type argument_tail ")" { $$ = Ast::Group(K::Arguments, @$, Ast::Prepend($2, $3)); };
+         | "(" argument_list ")" { $$ = Ast::Group(K::Arguments, @$, $2); }
+         | "(" argument_list "," ")" { $$ = Ast::Group(K::Arguments, @$, Ast::TrailingComma($2)); }
+         | "(" argument_list "..." ")" { $$ = Ast::Group(K::Arguments, @$, Ast::Spread($2)); }
+         | "(" argument_list "..." "," ")" { $$ = Ast::Group(K::Arguments, @$, Ast::TrailingComma(Ast::Spread($2))); };
 
-argument_tail: %empty { $$ = Ast::List(); }
-             | "," { $$ = Ast::TrailingComma(Ast::List()); }
-             | "..." { $$ = Ast::Spread(Ast::List()); }
-             | "..." "," { $$ = Ast::TrailingComma(Ast::Spread(Ast::List())); }
-             | "," expression argument_tail { $$ = Ast::Prepend($2, $3); };
+argument_list: expression { $$ = Ast::List($1); }
+             | non_expression_type { $$ = Ast::List($1); }
+             | argument_list "," expression { $$ = Ast::Append($1, $3); };
 
 composite_literal: composite_literal_type block_open optional_literal_elements "}"
                    { $$ = Ast::Node(K::CompositeLiteral, @$, {$1, Ast::Group(K::LiteralValue, Ast::Span(@2, @4), $3)}); };
@@ -474,14 +462,15 @@ for_statement: KW_FOR loop_body { $$ = Ast::Node(K::For, @$, {$2}); }
              | KW_FOR for_clause loop_body { $$ = Ast::Node(K::For, @$, {$2, $3}); }
              | KW_FOR range_clause loop_body { $$ = Ast::Node(K::For, @$, {$2, $3}); };
 
-for_clause: optional_simple_statement ";" optional_expression ";" optional_post_statement
+for_clause: optional_simple_statement ";" optional_expression ";" optional_simple_statement
             { $$ = Ast::Node(K::ForClause, @$, {Ast::Role(K::Initializer, @1, $1), Ast::Role(K::Condition, @3, $3), Ast::Role(K::Post, @5, $5)}); };
 
 range_clause: KW_RANGE expression { $$ = Ast::Binding(K::Range, @$, nullptr, $2, ""); }
             | expression_list "=" KW_RANGE expression { $$ = Ast::Binding(K::Range, @$, $1, $4, "="); }
             | expression_list ":=" KW_RANGE expression { $$ = Ast::Binding(K::Range, @$, $1, $4, ":="); };
 
-/* Switch и select */
+/* Switch и select. Между ветками последняя инструкция требует ;.
+   Перед закрывающей } используется обычный statement_list. */
 switch_statement: KW_SWITCH expression_switch_header BODY_BRACE expression_cases "}" { $$ = Ast::Switch(@$, $2, Ast::CaseList(@4, $4)); }
                 | KW_SWITCH type_switch_guard BODY_BRACE type_cases "}" { $$ = Ast::Node(K::TypeSwitch, @$, {$2, Ast::CaseList(@4, $4)}); }
                 | KW_SWITCH ";" type_switch_guard BODY_BRACE type_cases "}"
@@ -492,52 +481,46 @@ switch_statement: KW_SWITCH expression_switch_header BODY_BRACE expression_cases
 expression_switch_header: %empty { $$ = Ast::List(); }
                         | expression { $$ = Ast::List(Ast::Role(K::Condition, @1, $1)); }
                         | simple_statement ";" optional_expression
-                          { $$ = Ast::Prepend(Ast::Role(K::Initializer, @1, $1), Ast::List(Ast::Role(K::Condition, @3, $3))); }
+                          { $$ = Ast::Append(Ast::List(Ast::Role(K::Initializer, @1, $1)), Ast::Role(K::Condition, @3, $3)); }
                         | ";" optional_expression { $$ = Ast::List(Ast::Role(K::Condition, @2, $2)); };
 
-expression_cases: %empty { $$ = Ast::Cases(); }
-                | expression_case_label expression_case_content { $$ = Ast::AddCase($1, $2); };
+expression_cases: expression_case_prefix
+                | expression_case_prefix expression_case_label terminated_statements statement
+                  { $$ = Ast::Append($1, Ast::CaseClause($2, Ast::Append($3, $4))); };
+
+expression_case_prefix: %empty { $$ = Ast::List(); }
+                       | expression_case_prefix expression_case_label terminated_statements { $$ = Ast::Append($1, Ast::CaseClause($2, $3)); };
 
 expression_case_label: KW_CASE expression_list ":" { $$ = Ast::Node(K::Case, @$, {$2}); }
                      | KW_DEFAULT ":" { $$ = Ast::Node(K::DefaultCase, @$); };
 
-expression_case_content: %empty { $$ = Ast::Cases(); }
-                       | ";" expression_case_content { $$ = $2; }
-                       | statement ";" expression_case_content { $$ = Ast::CaseStatement($1, $3); }
-                       | statement { $$ = Ast::CaseStatement($1, Ast::Cases()); }
-                       | expression_case_label expression_case_content { $$ = Ast::AddCase($1, $2); };
-
 type_switch_guard: primary_expression "." "(" KW_TYPE ")" { $$ = Ast::Binding(K::TypeSwitchGuard, @$, nullptr, $1, ""); }
                  | expression_list ":=" primary_expression "." "(" KW_TYPE ")" { $$ = Ast::Binding(K::TypeSwitchGuard, @$, $1, $3, ":="); };
 
-type_cases: %empty { $$ = Ast::Cases(); }
-          | type_case_label type_case_content { $$ = Ast::AddCase($1, $2); };
+type_cases: type_case_prefix
+          | type_case_prefix type_case_label terminated_statements statement
+            { $$ = Ast::Append($1, Ast::CaseClause($2, Ast::Append($3, $4))); };
+
+type_case_prefix: %empty { $$ = Ast::List(); }
+                 | type_case_prefix type_case_label terminated_statements { $$ = Ast::Append($1, Ast::CaseClause($2, $3)); };
 
 type_case_label: KW_CASE type_case_list ":" { $$ = Ast::Node(K::Case, @$, {$2}); }
                | KW_DEFAULT ":" { $$ = Ast::Node(K::DefaultCase, @$); };
-
-type_case_content: %empty { $$ = Ast::Cases(); }
-                 | ";" type_case_content { $$ = $2; }
-                 | statement ";" type_case_content { $$ = Ast::CaseStatement($1, $3); }
-                 | statement { $$ = Ast::CaseStatement($1, Ast::Cases()); }
-                 | type_case_label type_case_content { $$ = Ast::AddCase($1, $2); };
 
 type_case_list: type { $$ = Ast::Node(K::CaseTypes, @$, {$1}); }
               | type_case_list "," type { $$ = Ast::AppendChild($1, $3, @$); };
 
 select_statement: KW_SELECT BODY_BRACE select_cases "}" { $$ = Ast::Node(K::Select, @$, {Ast::CaseList(@3, $3)}); };
 
-select_cases: %empty { $$ = Ast::Cases(); }
-            | select_case_label select_case_content { $$ = Ast::AddCase($1, $2); };
+select_cases: select_case_prefix
+            | select_case_prefix select_case_label terminated_statements statement
+              { $$ = Ast::Append($1, Ast::CaseClause($2, Ast::Append($3, $4))); };
+
+select_case_prefix: %empty { $$ = Ast::List(); }
+                   | select_case_prefix select_case_label terminated_statements { $$ = Ast::Append($1, Ast::CaseClause($2, $3)); };
 
 select_case_label: KW_CASE communication_clause ":" { $$ = Ast::Node(K::Case, @$, {$2}); }
                  | KW_DEFAULT ":" { $$ = Ast::Node(K::DefaultCase, @$); };
-
-select_case_content: %empty { $$ = Ast::Cases(); }
-                   | ";" select_case_content { $$ = $2; }
-                   | statement ";" select_case_content { $$ = Ast::CaseStatement($1, $3); }
-                   | statement { $$ = Ast::CaseStatement($1, Ast::Cases()); }
-                   | select_case_label select_case_content { $$ = Ast::AddCase($1, $2); };
 
 communication_clause: send_statement
                     | expression { $$ = Ast::Node(K::ExpressionStatement, @$, {$1}); }
@@ -554,10 +537,13 @@ block_open: "{"
 
 loop_body: BODY_BRACE statement_list "}" { $$ = Ast::Group(K::Block, @$, $2); };
 
-statement_list: %empty { $$ = Ast::List(); }
-              | ";" statement_list { $$ = $2; }
-              | statement ";" statement_list { $$ = Ast::Prepend($1, $3); }
-              | statement { $$ = Ast::List($1); };
+/* Последняя инструкция перед } может идти без ;. */
+statement_list: terminated_statements
+               | terminated_statements statement { $$ = Ast::Append($1, $2); };
+
+terminated_statements: %empty { $$ = Ast::List(); }
+                      | terminated_statements ";" { $$ = $1; }
+                      | terminated_statements statement ";" { $$ = Ast::Append($1, $2); };
 
 statement: declaration
          | simple_statement
@@ -578,20 +564,15 @@ statement: declaration
          | switch_statement
          | select_statement;
 
-simple_statement: post_statement
-                | expression_list ":=" expression_list { $$ = Ast::Binding(K::ShortDeclaration, @$, $1, $3, ":="); };
+simple_statement: expression { $$ = Ast::Node(K::ExpressionStatement, @$, {$1}); }
+                 | send_statement
+                 | expression "++" { $$ = Ast::Node(K::Increment, @$, {$1}, "++"); }
+                 | expression "--" { $$ = Ast::Node(K::Decrement, @$, {$1}, "--"); }
+                 | assignment
+                 | expression_list ":=" expression_list { $$ = Ast::Binding(K::ShortDeclaration, @$, $1, $3, ":="); };
 
 optional_simple_statement: %empty { $$ = nullptr; }
                          | simple_statement { $$ = $1; };
-
-post_statement: expression { $$ = Ast::Node(K::ExpressionStatement, @$, {$1}); }
-              | send_statement
-              | expression "++" { $$ = Ast::Node(K::Increment, @$, {$1}, "++"); }
-              | expression "--" { $$ = Ast::Node(K::Decrement, @$, {$1}, "--"); }
-              | assignment;
-
-optional_post_statement: %empty { $$ = nullptr; }
-                       | post_statement { $$ = $1; };
 
 assignment: expression_list "=" expression_list { $$ = Ast::Binding(K::Assignment, @$, $1, $3, "="); }
           | expression "+=" expression { $$ = Ast::CompoundAssignment(@$, "+=", $1, $3); }
@@ -621,16 +602,13 @@ expression_list: expression { $$ = Ast::Node(K::Values, @$, {$1}); }
 bracket_arguments: bracket_item { $$ = Ast::List($1); }
                  | bracket_arguments "," bracket_item { $$ = Ast::Append($1, $3); };
 
+/* Общая форма для a[i], F[T] и [T constraint] в объявлениях типов. */
 bracket_item: expression
             | non_expression_type
             | primary_expression type_name type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
             | primary_expression "[" "]" type type_terms_tail
               { $$ = Ast::BracketParameter(@$, $1, Ast::Node(K::SliceType, Ast::Span(@2, @4), {$4}), $5); }
-            | primary_expression map_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
-            | primary_expression struct_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
-            | primary_expression interface_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
-            | primary_expression function_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
-            | primary_expression channel_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
+            | primary_expression keyword_type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, $2, $3); }
             | identifier "~" type type_terms_tail { $$ = Ast::BracketParameter(@$, $1, Ast::Node(K::Approximation, Ast::Span(@2, @3), {$3}, "~"), $4); }
             | expression "*" non_expression_type type_terms_tail
               { $$ = Ast::BracketParameter(@$, $1, Ast::Node(K::PointerType, Ast::Span(@2, @3), {$3}), $4); }
@@ -638,14 +616,17 @@ bracket_item: expression
               { $$ = Ast::Binary(@$, "|", $1, Ast::Union(@$, Ast::Node(K::Approximation, Ast::Span(@3, @4), {$4}, "~"), $5)); }
             | expression "|" non_expression_type type_terms_tail { $$ = Ast::Binary(@$, "|", $1, Ast::Union(@$, $3, $4)); };
 
-bracket_group: "[" "]" { $$ = Ast::Node(K::Brackets, @$); }
-             | type_arguments %prec NAME_END { $$ = $1; };
+brackets: "[" "]" { $$ = Ast::Node(K::Brackets, @$); }
+        | nonempty_brackets;
 
-type_arguments: "[" bracket_arguments "]" { $$ = Ast::Group(K::Brackets, @$, $2); }
-              | "[" bracket_arguments "," "]" { $$ = Ast::Group(K::Brackets, @$, Ast::TrailingComma($2)); };
+nonempty_brackets: "[" bracket_arguments "]" { $$ = Ast::Group(K::Brackets, @$, $2); }
+                 | "[" bracket_arguments "," "]" { $$ = Ast::Group(K::Brackets, @$, Ast::TrailingComma($2)); };
 
 optional_expression: %empty { $$ = nullptr; }
                    | expression { $$ = $1; };
+
+optional_semicolon: %empty
+                   | ";";
 
 optional_trailing_comma: %empty
                        | ",";
@@ -655,5 +636,4 @@ void yyerror(const char* message) {
     // A lexical error already has a specific diagnostic.
     if (!LexerSupport::failed) LexerSupport::Error(yylloc, message);
 }
-
 

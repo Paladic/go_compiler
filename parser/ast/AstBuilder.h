@@ -4,7 +4,6 @@
 #include <initializer_list>
 
 struct AstList;
-struct AstCases;
 
 namespace Ast {
     using K = AstKind;
@@ -25,17 +24,12 @@ namespace Ast {
 
     AstList* List(AstNode* item = nullptr);
     AstList* Append(AstList* list, AstNode* item);
-    AstList* Prepend(AstNode* item, AstList* list);
     AstList* TrailingComma(AstList* list);
     AstList* Spread(AstList* list);
-    AstList* ParameterTail(AstNode* constraint, AstList* rest);
-    AstList* NameParameter(AstNode* name, AstList* list);
     AstNode* Group(K kind, SourceRange range, AstList* list);
-
-    AstCases* Cases();
-    AstCases* CaseStatement(AstNode* statement, AstCases* rest);
-    AstCases* AddCase(AstNode* label, AstCases* rest);
-    AstNode* CaseList(SourceRange range, AstCases* cases);
+    AstNode* CaseClause(AstNode* label, AstList* statements);
+    AstNode* CaseList(SourceRange range, AstList* cases);
+    AstNode* Receiver(AstNode* parameters);
 
     AstNode* File(SourceRange range, AstNode* package, AstList* imports, AstList* declarations);
     AstNode* Binary(SourceRange range, std::string_view op, AstNode* left, AstNode* right);

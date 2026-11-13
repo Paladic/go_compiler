@@ -1,0 +1,27 @@
+State 254 conflicts: 10 reduce/reduce
+State 254
+
+  159 primary_expression: primary_expression nonempty_brackets .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "<-", "(", "[", "]", "{", ",", ":", "."]
+  312 brackets: nonempty_brackets .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", "["]
+
+    IDENTIFIER    reduce using rule 159 (primary_expression)
+    IDENTIFIER    [reduce using rule 312 (brackets)]
+    KW_FUNC       reduce using rule 159 (primary_expression)
+    KW_FUNC       [reduce using rule 312 (brackets)]
+    KW_INTERFACE  reduce using rule 159 (primary_expression)
+    KW_INTERFACE  [reduce using rule 312 (brackets)]
+    KW_MAP        reduce using rule 159 (primary_expression)
+    KW_MAP        [reduce using rule 312 (brackets)]
+    KW_STRUCT     reduce using rule 159 (primary_expression)
+    KW_STRUCT     [reduce using rule 312 (brackets)]
+    KW_CHAN       reduce using rule 159 (primary_expression)
+    KW_CHAN       [reduce using rule 312 (brackets)]
+    "*"           reduce using rule 159 (primary_expression)
+    "*"           [reduce using rule 312 (brackets)]
+    "<-"          reduce using rule 159 (primary_expression)
+    "<-"          [reduce using rule 312 (brackets)]
+    "("           reduce using rule 159 (primary_expression)
+    "("           [reduce using rule 312 (brackets)]
+    "["           reduce using rule 159 (primary_expression)
+    "["           [reduce using rule 312 (brackets)]
+    $default      reduce using rule 159 (primary_expression)

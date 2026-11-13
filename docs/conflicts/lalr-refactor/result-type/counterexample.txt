@@ -1,0 +1,12 @@
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: warning: shift/reduce conflict on token ")" [-Wcounterexamples]
+  Example: "(" type . ")"
+  Shift derivation
+    result
+    `-> 117: type
+             `-> 42: "(" type . ")"
+  Reduce derivation
+    result
+    `-> 119: "(" parameter_list           optional_trailing_comma ")"
+                 `-> 111: parameter_item  `-> 119: %empty
+                          `-> 113: type .

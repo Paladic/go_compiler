@@ -1,0 +1,51 @@
+State 180 conflicts: 1 shift/reduce
+State 180
+
+   61 array_type: "[" expression . "]" type
+  122 expression: expression . "||" expression
+  123           | expression . "&&" expression
+  124           | expression . "==" expression
+  125           | expression . "!=" expression
+  126           | expression . "<" expression
+  127           | expression . "<=" expression
+  128           | expression . ">" expression
+  129           | expression . ">=" expression
+  130           | expression . "+" expression
+  131           | expression . "-" expression
+  132           | expression . "|" expression
+  133           | expression . "^" expression
+  134           | expression . "*" expression
+  135           | expression . "/" expression
+  136           | expression . "%" expression
+  137           | expression . "<<" expression
+  138           | expression . ">>" expression
+  139           | expression . "&" expression
+  140           | expression . "&^" expression
+  303 bracket_item: expression .  ["]", ","]
+  309             | expression . "*" non_expression_type type_terms_tail
+  310             | expression . "|" "~" type type_terms_tail
+  311             | expression . "|" non_expression_type type_terms_tail
+
+    "+"   shift, and go to state 224
+    "-"   shift, and go to state 225
+    "*"   shift, and go to state 280
+    "/"   shift, and go to state 227
+    "%"   shift, and go to state 228
+    "&"   shift, and go to state 229
+    "|"   shift, and go to state 281
+    "^"   shift, and go to state 231
+    "&^"  shift, and go to state 232
+    "<<"  shift, and go to state 233
+    ">>"  shift, and go to state 234
+    "&&"  shift, and go to state 235
+    "||"  shift, and go to state 236
+    "=="  shift, and go to state 237
+    "!="  shift, and go to state 238
+    "<"   shift, and go to state 239
+    "<="  shift, and go to state 240
+    ">"   shift, and go to state 241
+    ">="  shift, and go to state 242
+    "]"   shift, and go to state 243
+
+    "]"       [reduce using rule 303 (bracket_item)]
+    $default  reduce using rule 303 (bracket_item)

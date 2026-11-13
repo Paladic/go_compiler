@@ -21,18 +21,24 @@ try {
         'parser/ast/AstTypes.cpp',
         'parser/ast/AstChecks.cpp',
         'parser/ast/AstWriter.cpp',
+        'semantic/Semantic.cpp',
+        'semantic/Analyzer.cpp',
+        'semantic/Types.cpp',
+        'semantic/Expressions.cpp',
+        'semantic/Constants.cpp',
+        'semantic/TableWriter.cpp',
         'build/generated/parser.tab.cpp',
         'build/generated/scanner.cpp',
         'lexer/LexerSupport.cpp'
     )
 
-    $flags = @('-std=c++17','-Wall','-Wextra','-static','-Iparser','-Ilexer','-Ibuild/generated')
+    $flags = @('-std=c++17','-Wall','-Wextra','-static','-Ibuild/generated','-Iparser','-Ilexer')
     if ($DebugBuild) { $flags += @('-O0','-g') } else { $flags += '-O2' }
     & g++ @flags @sources -lshell32 '-Wl,--stack,16777216' -o build/parser.exe
     if ($LASTEXITCODE -ne 0) { throw 'C++ compilation failed.' }
     Write-Host 'Built build/parser.exe'
     if ($Test) {
-        $testSources = @('tests/ParserStateTests.cpp') + @($sources | Where-Object { $_ -ne 'parser/main.cpp' })
+        $testSources = @('tests/ParserStateTests.cpp','tests/SemanticTests.cpp') + @($sources | Where-Object { $_ -ne 'parser/main.cpp' })
         & g++ @flags @testSources -lshell32 '-Wl,--stack,16777216' -o build/parser-tests.exe
         if ($LASTEXITCODE -ne 0) { throw 'C++ test compilation failed.' }
         & ./build/parser-tests.exe

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семантические таблицы Go</title>
+<style>
+:root { color-scheme:light dark; --line:light-dark(#cbd5e1,#3b4655); --panel:light-dark(#f4f7fb,#17202c); }
+body { margin:auto; max-width:78rem; padding:1.5rem 1.2rem 4rem; font:15px/1.5 Inter,system-ui,sans-serif; background:Canvas; color:CanvasText; }
+h1 { margin:.5rem 0; font-size:clamp(1.55rem,4vw,2.35rem); }
+h2 { margin:2rem 0 .55rem; font-size:1.35rem; }
+h3 { font-size:1rem; }
+nav { display:flex; flex-wrap:wrap; gap:.45rem 1rem; margin:1rem 0; }
+.summary { background:var(--panel); border:1px solid var(--line); border-radius:.5rem; padding:.75rem; }
+.table { overflow:auto; }
+table { width:100%; border-collapse:collapse; }
+th,td { text-align:left; border-bottom:1px solid var(--line); padding:.45rem .55rem; vertical-align:top; overflow-wrap:anywhere; }
+code { white-space:pre-wrap; overflow-wrap:anywhere; }
+tr:target, article:target { background:var(--panel); }
+.error { color:light-dark(#9b2c24,#ffb0a8); }
+.pending { color:light-dark(#805407,#f2cb82); }
+.muted,small { color:GrayText; }
+details { margin:.7rem 0; }
+</style>
+<main data-status="Error" data-symbols="1" data-scopes="3" data-types="1" data-functions="0">
+<h1>Семантические таблицы Go</h1><p>tests/valid/generic_instantiated_literal.go · пакет <code>sample</code> · <a href="../trees/generic_instantiated_literal.html">Открыть AST</a></p><p class="summary"><strong>Обнаружены ошибки</strong> · 1 символов · 3 областей · 1 типов · 0 функций и методов</p>
+<nav aria-label="Разделы">
+<a href="#diagnostics">Диагностика</a><a href="#symbols">Символы</a><a href="#scopes">Области</a>
+<a href="#types">Типы</a><a href="#members">Поля и методы</a><a href="#functions">Функции</a>
+<a href="#locals">Локальные переменные</a><a href="#constants">Константы</a><a href="#references">Связи с AST</a>
+</nav>
+<h2 id="diagnostics">Диагностика</h2>
+<div class="table"><table><thead><tr><th>Состояние</th><th>Позиция</th><th>Сообщение</th></tr></thead><tbody>
+<tr><td class="error">Ошибка</td><td>3:9 <a href="../trees/generic_instantiated_literal.html#n11">AST #11</a></td><td>undefined identifier &#39;Box&#39;</td></tr>
+<tr><td class="pending">Отложено</td><td>3:9 <a href="../trees/generic_instantiated_literal.html#n10">AST #10</a></td><td>generic argument constraints, inference and substitution are pending</td></tr>
+<tr><td class="pending">Отложено</td><td>3:9 <a href="../trees/generic_instantiated_literal.html#n9">AST #9</a></td><td>composite literal keys, values and assignability require type checking</td></tr>
+</tbody></table></div>
+<h2 id="symbols">Символы</h2>
+<div class="table"><table><thead><tr><th>ID</th><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr id="symbol-45"><td>#45</td><td><code>x</code></td><td>Variable</td><td><a href="#type-30">unresolved[int]</a></td><td><a href="#scope-2">Package</a></td><td>3:5 <a href="../trees/generic_instantiated_literal.html#n7">AST #7</a></td></tr>
+</tbody></table></div>
+<details id="universe-symbols"><summary>Предопределённые имена</summary><div class="table"><table><thead><tr><th>ID</th><th>Имя</th><th>Категория</th><th>Тип</th><th>Область</th><th>Позиция</th></tr></thead><tbody>
+<tr id="symbol-1"><td>#1</td><td><code>bool</code></td><td>Type</td><td><a href="#type-1">bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-2"><td>#2</td><td><code>string</code></td><td>Type</td><td><a href="#type-2">string</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-3"><td>#3</td><td><code>int</code></td><td>Type</td><td><a href="#type-3">int</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-4"><td>#4</td><td><code>int8</code></td><td>Type</td><td><a href="#type-4">int8</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-5"><td>#5</td><td><code>int16</code></td><td>Type</td><td><a href="#type-5">int16</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-6"><td>#6</td><td><code>int32</code></td><td>Type</td><td><a href="#type-6">int32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-7"><td>#7</td><td><code>int64</code></td><td>Type</td><td><a href="#type-7">int64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-8"><td>#8</td><td><code>uint</code></td><td>Type</td><td><a href="#type-8">uint</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-9"><td>#9</td><td><code>uint8</code></td><td>Type</td><td><a href="#type-9">uint8</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-10"><td>#10</td><td><code>uint16</code></td><td>Type</td><td><a href="#type-10">uint16</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-11"><td>#11</td><td><code>uint32</code></td><td>Type</td><td><a href="#type-11">uint32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-12"><td>#12</td><td><code>uint64</code></td><td>Type</td><td><a href="#type-12">uint64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-13"><td>#13</td><td><code>uintptr</code></td><td>Type</td><td><a href="#type-13">uintptr</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-14"><td>#14</td><td><code>float32</code></td><td>Type</td><td><a href="#type-14">float32</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-15"><td>#15</td><td><code>float64</code></td><td>Type</td><td><a href="#type-15">float64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-16"><td>#16</td><td><code>complex64</code></td><td>Type</td><td><a href="#type-16">complex64</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-17"><td>#17</td><td><code>complex128</code></td><td>Type</td><td><a href="#type-17">complex128</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-18"><td>#18</td><td><code>any</code></td><td>Type</td><td><a href="#type-18">any</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-19"><td>#19</td><td><code>error</code></td><td>Type</td><td><a href="#type-19">error</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-20"><td>#20</td><td><code>comparable</code></td><td>Type</td><td><a href="#type-20">comparable</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-21"><td>#21</td><td><code>byte</code></td><td>Type</td><td><a href="#type-21">byte</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-22"><td>#22</td><td><code>rune</code></td><td>Type</td><td><a href="#type-22">rune</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-23"><td>#23</td><td><code>true</code></td><td>Constant</td><td><a href="#type-28">untyped bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-24"><td>#24</td><td><code>false</code></td><td>Constant</td><td><a href="#type-28">untyped bool</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-25"><td>#25</td><td><code>iota</code></td><td>Constant</td><td><a href="#type-23">untyped int</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-26"><td>#26</td><td><code>nil</code></td><td>Builtin</td><td><a href="#type-29">untyped nil</a></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-27"><td>#27</td><td><code>append</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-28"><td>#28</td><td><code>cap</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-29"><td>#29</td><td><code>clear</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-30"><td>#30</td><td><code>close</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-31"><td>#31</td><td><code>complex</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-32"><td>#32</td><td><code>copy</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-33"><td>#33</td><td><code>delete</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-34"><td>#34</td><td><code>imag</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-35"><td>#35</td><td><code>len</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-36"><td>#36</td><td><code>make</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-37"><td>#37</td><td><code>max</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-38"><td>#38</td><td><code>min</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-39"><td>#39</td><td><code>new</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-40"><td>#40</td><td><code>panic</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-41"><td>#41</td><td><code>print</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-42"><td>#42</td><td><code>println</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-43"><td>#43</td><td><code>real</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+<tr id="symbol-44"><td>#44</td><td><code>recover</code></td><td>Builtin</td><td><span class="muted">unresolved</span></td><td><a href="#scope-1">Universe</a></td><td></td></tr>
+</tbody></table></div>
+</details><h2 id="scopes">Области видимости</h2>
+<div class="table"><table><thead><tr><th>Область</th><th>Родительская</th><th>Символы</th><th>Узел AST</th></tr></thead><tbody>
+<tr id="scope-1"><td style="padding-inline-start:1rem">#1 Universe</td><td><span class="muted">—</span></td><td><a href="#universe-symbols">44 предопределённых имён</a></td><td></td></tr>
+<tr id="scope-2"><td style="padding-inline-start:2rem">#2 Package</td><td><a href="#scope-1">#1</a></td><td><a href="#symbol-45">x</a></td><td>1:1 <a href="../trees/generic_instantiated_literal.html#n2">AST #2</a></td></tr>
+<tr id="scope-3"><td style="padding-inline-start:3rem">#3 File</td><td><a href="#scope-2">#2</a></td><td></td><td>1:1 <a href="../trees/generic_instantiated_literal.html#n1">AST #1</a></td></tr>
+</tbody></table></div>
+<h2 id="types">Типы</h2>
+<div class="table"><table><thead><tr><th>ID</th><th>Тип</th><th>Категория</th><th>Структура</th><th>Позиция</th></tr></thead><tbody>
+<tr id="type-30"><td>#30</td><td><code>unresolved[int]</code></td><td>Instance</td><td><br>Компоненты <a href="#type-3">int</a></td><td>3:9 <a href="../trees/generic_instantiated_literal.html#n10">AST #10</a></td></tr>
+</tbody></table></div>
+<details><summary>Предопределённые и нетипизированные типы</summary><div class="table"><table><thead><tr><th>ID</th><th>Тип</th><th>Категория</th><th>Структура</th><th>Позиция</th></tr></thead><tbody>
+<tr id="type-1"><td>#1</td><td><code>bool</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-2"><td>#2</td><td><code>string</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-3"><td>#3</td><td><code>int</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-4"><td>#4</td><td><code>int8</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-5"><td>#5</td><td><code>int16</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-6"><td>#6</td><td><code>int32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-7"><td>#7</td><td><code>int64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-8"><td>#8</td><td><code>uint</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-9"><td>#9</td><td><code>uint8</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-10"><td>#10</td><td><code>uint16</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-11"><td>#11</td><td><code>uint32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-12"><td>#12</td><td><code>uint64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-13"><td>#13</td><td><code>uintptr</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-14"><td>#14</td><td><code>float32</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-15"><td>#15</td><td><code>float64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-16"><td>#16</td><td><code>complex64</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-17"><td>#17</td><td><code>complex128</code></td><td>Basic</td><td></td><td></td></tr>
+<tr id="type-18"><td>#18</td><td><code>any</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-19"><td>#19</td><td><code>error</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-20"><td>#20</td><td><code>comparable</code></td><td>Interface</td><td></td><td></td></tr>
+<tr id="type-21"><td>#21</td><td><code>byte</code></td><td>Alias</td><td>Цель <a href="#type-9">uint8</a></td><td></td></tr>
+<tr id="type-22"><td>#22</td><td><code>rune</code></td><td>Alias</td><td>Цель <a href="#type-6">int32</a></td><td></td></tr>
+<tr id="type-23"><td>#23</td><td><code>untyped int</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-24"><td>#24</td><td><code>untyped rune</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-25"><td>#25</td><td><code>untyped float</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-26"><td>#26</td><td><code>untyped complex</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-27"><td>#27</td><td><code>untyped string</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-28"><td>#28</td><td><code>untyped bool</code></td><td>Untyped</td><td></td><td></td></tr>
+<tr id="type-29"><td>#29</td><td><code>untyped nil</code></td><td>Untyped</td><td></td><td></td></tr>
+</tbody></table></div>
+</details><h2 id="members">Поля и методы</h2>
+<p class="muted">Нет полей и методов.</p><h2 id="functions">Функции и методы</h2>
+<p class="muted">Нет функций и методов.</p><h2 id="locals">Локальные переменные и параметры</h2>
+<p class="muted">Нет локальных переменных и параметров.</p><h2 id="constants">Константы</h2>
+<p class="muted">Нет именованных констант.</p><h2 id="references">Связи с AST</h2>
+<div class="table"><table><thead><tr><th>Узел</th><th>Роль</th><th>Символ</th><th>Тип</th><th>Область</th></tr></thead><tbody>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n1">AST #1</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n4">AST #4</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n5">AST #5</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n9">AST #9</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">unresolved[int]</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n10">AST #10</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-30">unresolved[int]</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n11">AST #11</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><span class="muted">unresolved</span></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n13">AST #13</a></td><td>Unresolved</td><td><span class="muted">—</span></td><td><a href="#type-3">int</a></td><td><a href="#scope-3">#3</a></td></tr>
+<tr><td><a href="../trees/generic_instantiated_literal.html#n14">AST #14</a></td><td>Type</td><td><a href="#symbol-3">int</a></td><td><a href="#type-3">int</a></td><td><a href="#scope-3">#3</a></td></tr>
+</tbody></table></div>
+</main></html>

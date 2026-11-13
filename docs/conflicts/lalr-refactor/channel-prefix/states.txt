@@ -1,0 +1,41 @@
+State 306 conflicts: 17 reduce/reduce
+State 306
+
+   80 channel_type: KW_CHAN type .  [STRING_LITERAL, RAW_STRING_LITERAL, KW_DEFAULT, KW_CASE, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+   82             | "<-" KW_CHAN type .  [STRING_LITERAL, RAW_STRING_LITERAL, KW_DEFAULT, KW_CASE, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+
+    STRING_LITERAL      reduce using rule 80 (channel_type)
+    STRING_LITERAL      [reduce using rule 82 (channel_type)]
+    RAW_STRING_LITERAL  reduce using rule 80 (channel_type)
+    RAW_STRING_LITERAL  [reduce using rule 82 (channel_type)]
+    KW_DEFAULT          reduce using rule 80 (channel_type)
+    KW_DEFAULT          [reduce using rule 82 (channel_type)]
+    KW_CASE             reduce using rule 80 (channel_type)
+    KW_CASE             [reduce using rule 82 (channel_type)]
+    "|"                 reduce using rule 80 (channel_type)
+    "|"                 [reduce using rule 82 (channel_type)]
+    "="                 reduce using rule 80 (channel_type)
+    "="                 [reduce using rule 82 (channel_type)]
+    "("                 reduce using rule 80 (channel_type)
+    "("                 [reduce using rule 82 (channel_type)]
+    ")"                 reduce using rule 80 (channel_type)
+    ")"                 [reduce using rule 82 (channel_type)]
+    "]"                 reduce using rule 80 (channel_type)
+    "]"                 [reduce using rule 82 (channel_type)]
+    "{"                 reduce using rule 80 (channel_type)
+    "{"                 [reduce using rule 82 (channel_type)]
+    "}"                 reduce using rule 80 (channel_type)
+    "}"                 [reduce using rule 82 (channel_type)]
+    ","                 reduce using rule 80 (channel_type)
+    ","                 [reduce using rule 82 (channel_type)]
+    ":"                 reduce using rule 80 (channel_type)
+    ":"                 [reduce using rule 82 (channel_type)]
+    "."                 reduce using rule 80 (channel_type)
+    "."                 [reduce using rule 82 (channel_type)]
+    "..."               reduce using rule 80 (channel_type)
+    "..."               [reduce using rule 82 (channel_type)]
+    ";"                 reduce using rule 80 (channel_type)
+    ";"                 [reduce using rule 82 (channel_type)]
+    BODY_BRACE          reduce using rule 80 (channel_type)
+    BODY_BRACE          [reduce using rule 82 (channel_type)]
+    $default            reduce using rule 80 (channel_type)

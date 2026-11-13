@@ -1,0 +1,38 @@
+State 340 conflicts: 2 shift/reduce, 3 reduce/reduce
+State 340
+
+   46 type_name: identifier .  [")", ",", "..."]
+   47          | identifier . "." identifier
+   48          | identifier . nonempty_brackets
+   49          | identifier . "." identifier nonempty_brackets
+  149 primary_expression: identifier .  ["+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "(", ")", "[", "{", ",", ".", "..."]
+
+    "["  shift, and go to state 182
+    "."  shift, and go to state 155
+
+    ")"       reduce using rule 46 (type_name)
+    ")"       [reduce using rule 149 (primary_expression)]
+    "["       [reduce using rule 149 (primary_expression)]
+    ","       reduce using rule 46 (type_name)
+    ","       [reduce using rule 149 (primary_expression)]
+    "."       [reduce using rule 149 (primary_expression)]
+    "..."     reduce using rule 46 (type_name)
+    "..."     [reduce using rule 149 (primary_expression)]
+    $default  reduce using rule 149 (primary_expression)
+
+    nonempty_brackets  go to state 183
+
+State 412 conflicts: 1 reduce/reduce
+State 412
+
+   45 unparenthesized_type: non_name_type .  [")"]
+   57 non_expression_type: non_name_type .  [")"]
+  156 primary_expression: non_name_type . "." identifier
+  160                   | non_name_type . "(" expression optional_trailing_comma ")"
+
+    "("  shift, and go to state 224
+    "."  shift, and go to state 225
+
+    ")"       reduce using rule 45 (unparenthesized_type)
+    ")"       [reduce using rule 57 (non_expression_type)]
+    $default  reduce using rule 45 (unparenthesized_type)

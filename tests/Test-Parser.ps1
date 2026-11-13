@@ -1,10 +1,11 @@
-﻿param([string]$ParserPath, [switch]$ExportTrees)
+﻿param([string]$ParserPath, [switch]$ExportTrees, [switch]$ExportTables)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 if (!$ParserPath) { $ParserPath = Join-Path $projectRoot 'build/parser.exe' }
 $ParserPath = [IO.Path]::GetFullPath($ParserPath)
 if (!(Test-Path -LiteralPath $ParserPath -PathType Leaf)) { throw 'Build the parser first: ./build.ps1' }
 . (Join-Path $projectRoot 'tools/Invoke-NativeTool.ps1')
+if ($ExportTables) { . (Join-Path $projectRoot 'tools/Write-TableIndex.ps1') }
 
 $utf8 = New-Object Text.UTF8Encoding($false)
 $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -42,7 +43,7 @@ th, td { text-align: left; padding: .45rem .65rem; border-bottom: 1px solid var(
 code { overflow-wrap: anywhere; }
 </style>
 <main>
-<a href="../AST.html">Обзор AST и запуск парсера</a>
+<nav><a href="../AST.html">Обзор AST и запуск парсера</a> · <a href="../tables/index.html">Семантические таблицы</a></nav>
 <h1>Деревья тестов Go</h1>
 <p>Откройте тест, чтобы увидеть граф узлов или место ошибки в исходнике.</p>
 <div class="filters">
@@ -87,19 +88,27 @@ status.addEventListener("change", filter);
 
 $staging = $null
 $pages = @()
+$tables = @()
+$writeTrees = $ExportTrees -or $ExportTables
 Push-Location $projectRoot
 try {
-    if ($ExportTrees) {
+    if ($writeTrees) {
         $staging = Join-Path $projectRoot ('build/tree-export-' + [Guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $staging | Out-Null
     }
 
     $results = foreach ($testCase in $manifest) {
-        $sourcePath = if ($ExportTrees) { 'tests/' + $testCase.file } else { Join-Path $PSScriptRoot $testCase.file }
+        $sourcePath = if ($writeTrees) { 'tests/' + $testCase.file } else { Join-Path $PSScriptRoot $testCase.file }
         $toolArguments = @($sourcePath, '--check')
-        if ($ExportTrees) {
+        $page = [IO.Path]::ChangeExtension(($testCase.file -replace '^valid/', ''), '.html')
+        if ($writeTrees) {
             $tempPage = Join-Path $staging ($pages.Count.ToString() + '.html')
             $toolArguments += @('--html', $tempPage)
+        }
+        if ($ExportTables) {
+            $tablePage = Join-Path $staging ('table-' + $tables.Count.ToString() + '.html')
+            $prefix = if ($page.Contains('/')) { '../../' } else { '../' }
+            $toolArguments += @('--tables-html', $tablePage, '--ast-link', ($prefix + 'trees/' + $page))
         }
         $result = Invoke-Tool $ParserPath $toolArguments
         $stage = if ($testCase.stage) { $testCase.stage } else { 'syntax' }
@@ -108,14 +117,23 @@ try {
         } else {
             $result.ExitCode -eq 1 -and $result.StandardError.StartsWith($sourcePath + ':')
         }
-        if ($ExportTrees) {
-            $passed = $passed -and (Test-Path -LiteralPath $tempPage -PathType Leaf)
+        if ($writeTrees) {
+            $hasPage = Test-Path -LiteralPath $tempPage -PathType Leaf
+            $passed = $passed -and $hasPage
+            $hasTree = !$testCase.valid -and $hasPage -and [IO.File]::ReadAllText($tempPage).Contains('<div id="tree">')
             $status = if ($stage -eq 'semantic') { 'semantic' }
                       elseif ($testCase.valid) { 'tree' }
-                      elseif ($stage -eq 'ast') { 'ast-error' }
+                      elseif ($hasTree) { 'ast-error' }
                       else { 'syntax-error' }
-            $page = [IO.Path]::ChangeExtension(($testCase.file -replace '^valid/', ''), '.html')
             $pages += [pscustomobject]@{ file=$testCase.file; status=$status; page=$page; temporary=$tempPage }
+        }
+        if ($ExportTables) {
+            $passed = $passed -and (Test-Path -LiteralPath $tablePage -PathType Leaf)
+            if ($passed) {
+                $summary = Read-TableSummary $tablePage
+                $passed = ($summary.status -ne 'NotAnalyzed') -eq $testCase.valid
+                $tables += [pscustomobject]@{ file=$testCase.file; page=$page; temporary=$tablePage; summary=$summary }
+            }
         }
         if (!$passed) {
             Write-Host "FAIL $($testCase.file): exit $($result.ExitCode) $($result.StandardError)" -ForegroundColor Red
@@ -139,7 +157,22 @@ try {
     Write-Host "Semantic cases: $($pending.Count) (parser acceptance checked, semantic analysis pending)"
     if ($failed) { exit 1 }
 
-    if ($ExportTrees) {
+    if ($ExportTables) {
+        $extraTrees = foreach ($example in (Get-ChildItem -LiteralPath tests/semantic -Filter '*.go' -File)) {
+            $page = 'semantic/' + $example.BaseName + '.html'
+            $testFile = 'semantic/' + $example.Name
+            $tempPage = Join-Path $staging ('tree-' + $example.BaseName + '.html')
+            $tablePage = Join-Path $staging ('table-' + $example.BaseName + '.html')
+            $result = Invoke-Tool $ParserPath @("tests/$testFile", '--check', '--html', $tempPage,
+                '--tables-html', $tablePage, '--ast-link', ('../../trees/' + $page))
+            if ($result.ExitCode -ne 0) { throw "Semantic fixture did not parse: $testFile $($result.StandardError)" }
+            $summary = Read-TableSummary $tablePage
+            $tables += [pscustomobject]@{ file=$testFile; page=$page; temporary=$tablePage; summary=$summary }
+            [pscustomobject]@{ page=$page; temporary=$tempPage }
+        }
+    }
+
+    if ($writeTrees) {
         $treeRoot = Join-Path $projectRoot 'docs/trees'
         New-Item -ItemType Directory -Path (Join-Path $treeRoot 'invalid') -Force | Out-Null
         foreach ($case in $pages) {
@@ -147,6 +180,20 @@ try {
         }
         Write-TreeIndex (Join-Path $treeRoot 'index.html') $pages
         Write-Host "Exported $($pages.Count) pages to docs/trees/index.html"
+    }
+    if ($ExportTables) {
+        $tableRoot = Join-Path $projectRoot 'docs/tables'
+        foreach ($folder in @((Join-Path $treeRoot 'semantic'), (Join-Path $tableRoot 'invalid'), (Join-Path $tableRoot 'semantic'))) {
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+        }
+        foreach ($case in $extraTrees) {
+            Move-Item -LiteralPath $case.temporary -Destination (Join-Path $treeRoot $case.page) -Force
+        }
+        foreach ($case in $tables) {
+            Move-Item -LiteralPath $case.temporary -Destination (Join-Path $tableRoot $case.page) -Force
+        }
+        Write-TableIndex (Join-Path $tableRoot 'index.html') $tables
+        Write-Host "Exported $($tables.Count) reports to docs/tables/index.html"
     }
 } finally {
     Pop-Location

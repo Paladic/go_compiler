@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Грамматика Go 1.27 после рефакторинга</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#cbd5e1,#3b4655); }
+  body { margin: auto; padding: 2rem 1.25rem 4rem; max-width: 70rem; font: 16px/1.55 Inter,system-ui,sans-serif; background: Canvas; color: CanvasText; }
+  h1 { margin: .65rem 0; font-size: clamp(1.8rem,4vw,2.5rem); }
+  h2 { margin: 2rem 0 .55rem; font-size: 1.35rem; }
+  p { max-width: 80ch; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+  .table { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; border-bottom: 1px solid var(--line); padding: .45rem .65rem; vertical-align: top; }
+  pre { border: 1px solid var(--line); padding: .85rem; border-radius: .4rem; overflow: auto; }
+  li + li { margin-top: .35rem; }
+</style>
+<main>
+<nav>
+  <a href="../parser/parser.y">Исходник грамматики</a>
+  <a href="AST.html">Устройство AST</a>
+  <a href="trees/index.html">Деревья тестов</a>
+  <a href="conflicts/lalr-refactor/INDEX.html">Состояния Bison</a>
+</nav>
+<h1>Грамматика Go 1.27 после рефакторинга</h1>
+<p>Грамматика содержит 104 нетерминала и 320 продукций без служебной продукции <code>$accept</code>. До изменений было 108 нетерминалов и 345 продукций. Автомат LALR(1) содержит 595 состояний, исходный содержал 637. Bison 3.8.2 завершает генерацию с <code>%expect 0</code> и строгой проверкой обоих видов конфликтов.</p>
+
+<h2>Как читать parser.y</h2>
+<ol>
+  <li><strong>Конструкции Go.</strong> <code>program</code>, объявления, <code>type</code>, сигнатуры, выражения и инструкции описывают состав исходного файла. Например, <code>pointer_type: "*" type</code> одинаково описывает <code>*T</code>, <code>**T</code> и <code>*[4]*[]*T</code>.</li>
+  <li><strong>Списки.</strong> Импорты, объявления, спецификации, поля, элементы интерфейса, параметры, аргументы, литералы, ветки и инструкции пополняются в исходном порядке. <code>identifier_list</code>, <code>expression_list</code> и <code>type_case_list</code> добавляют детей прямо в свой AST-узел через <code>AppendChild</code>.</li>
+  <li><strong>Приоритеты общих префиксов.</strong> <code>NAME_END</code> разрешает продолжить имя после точки или открыть квадратные скобки поля. <code>EMPTY_SIGNATURE</code> даёт открыть список результатов после параметров. <code>CHAN_BARE</code> разрешает выбор направления канала вместе с <code>chan_prefix</code>. Пять уровней операторов и <code>%left LEFT_BRACKET DOT</code> описывают выражения.</li>
+  <li><strong>Развилки LALR(1).</strong> <code>unparenthesized_type</code>, <code>non_name_type</code>, <code>non_expression_type</code> и правила квадратных скобок позволяют дочитать общий префикс. <code>keyword_type</code> объединяет типы, начинающиеся ключевым словом. <code>block_open</code> и <code>loop_body</code> поддерживают существующий протокол с Flex для <code>BODY_BRACE</code>.</li>
+  <li><strong>Структурные ограничения.</strong> <code>initialized_constant_spec</code> нужен для первого элемента группы <code>const</code>. <code>variadic_parameter</code> встречается только в конце входных параметров. Форма receiver и запрет <code>:=</code> в третьей части <code>for</code> проверяются в уже существующем проходе AST.</li>
+</ol>
+
+<h2>Списки, разделители и вложенность</h2>
+<pre><code>import_spec_list: import_spec
+                  { $$ = Ast::List($1); }
+                | import_spec_list ";" import_spec
+                  { $$ = Ast::Append($1, $3); };</code></pre>
+<p>Каждый новый импорт сворачивается сразу вместе с уже собранным списком. Размер стека Bison для списка такой формы не зависит от числа соседних элементов. Узел импорта сохраняет диапазон всей группы, а каждый дочерний узел сохраняет собственный диапазон.</p>
+<p>Группы разрешают пустую форму и одну необязательную завершающую точку с запятой после непустого списка. Между элементами разделитель обязателен. Flex вставляет его на переводе строки по правилам Go, поэтому <code>import ("fmt"; "os")</code> и многострочная группа разбираются одной продукцией. <a href="https://go.dev/ref/spec#Semicolons">Точки с запятой в спецификации Go</a></p>
+<p>Для инструкций <code>terminated_statements</code> собирает префикс, завершённый точками с запятой. <code>statement_list</code> разрешает последнюю инструкцию перед <code>}</code> без разделителя. Перед следующим <code>case</code> или <code>default</code> нужен разделитель, поэтому три вида веток используют свои префиксы из уже завершённых веток.</p>
+<p>Правая рекурсия осталась в унарных операциях и вложенных типах. В <code>!*p</code> оператор <code>!</code> получает ребёнком результат <code>*p</code>. В <code>*[]T</code> указатель получает ребёнком срез. Это вложенность AST, в отличие от соседних элементов списка.</p>
+
+<h2>Сравнение правил</h2>
+<div class="table"><table>
+<thead><tr><th>Старое правило</th><th>Новое правило или замена</th><th>Причина</th></tr></thead>
+<tbody>
+<tr><td><code>constant_spec_list_tail</code></td><td><code>constant_spec_list</code>, <code>optional_semicolon</code></td><td>Первый элемент имеет инициализатор. Остальные добавляются обычной левой рекурсией.</td></tr>
+<tr><td><code>receiver_type</code>, <code>receiver_base_type</code>, <code>receiver_name</code></td><td><code>receiver: parameters</code></td><td>Принимается общая форма параметра, затем проверяется число параметров, форма типа и имена в квадратных скобках.</td></tr>
+<tr><td><code>result_parameters</code>, <code>result_parameter_list</code></td><td><code>result</code>, общий <code>parameter_list</code></td><td>У входных и выходных параметров один список. Многоточие остаётся в правиле входных параметров.</td></tr>
+<tr><td><code>argument_tail</code></td><td><code>argument_list</code></td><td>Аргументы добавляются слева. В <code>arguments</code> видны варианты со spread и завершающей запятой.</td></tr>
+<tr><td><code>type_parameter_after_name</code>, <code>type_parameter_after_constraint</code></td><td><code>type_parameter_list</code>, <code>type_parameter</code></td><td>Объявление <code>[T, U any]</code> сохраняет имена и общий constraint через существующую нормализацию AST.</td></tr>
+<tr><td><code>expression_case_content</code>, <code>type_case_content</code>, <code>select_case_content</code></td><td><code>*_case_prefix</code> и общий <code>terminated_statements</code></td><td>Инструкции больше не разбираются тремя отдельными хвостами. Тип метки и требование разделителя видны в продукции ветки.</td></tr>
+<tr><td><code>post_statement</code>, <code>optional_post_statement</code></td><td><code>optional_simple_statement</code> в обеих частях <code>for</code></td><td>AST отклоняет короткое объявление в <code>Post</code> и принимает его в <code>Initializer</code>.</td></tr>
+<tr><td><code>bracket_group</code>, <code>type_arguments</code></td><td><code>brackets</code>, <code>nonempty_brackets</code></td><td>Имена правил отражают форму. Одинаковые скобки могут содержать индекс, длину, типы или параметры типа.</td></tr>
+<tr><td>Пять однотипных альтернатив в <code>bracket_item</code></td><td>Одна альтернатива с <code>keyword_type</code></td><td>Одинаковое построение ограничения для <code>map</code>, <code>struct</code>, <code>interface</code>, <code>func</code> и <code>chan</code>.</td></tr>
+</tbody></table></div>
+
+<h2>Почему часть правил осталась</h2>
+<ul>
+  <li><code>result</code> использует <code>unparenthesized_type</code>. Если заменить его на <code>type</code>, в <code>(T)</code> на <code>)</code> возможны две трактовки. Автомат должен либо закрыть тип в скобках, либо свернуть <code>T</code> как элемент списка результатов.</li>
+  <li><code>non_expression_type</code> выделяет типы, которые нельзя принять за обычное выражение. Например, <code>make([]int, n)</code> имеет явно типовой первый аргумент. Если пустить туда весь <code>type</code>, то в <code>f(T)</code> один и тот же <code>T</code> может свернуться как имя типа и как выражение.</li>
+  <li><code>bracket_item</code> и <code>type_terms_tail</code> обслуживают общий префикс <code>[T * C]</code> в объявлениях типов. AST сохраняет различие между <code>type A[T * C]int</code> и <code>type B[T * C,]int</code>. Во второй форме запятая отмечает список параметров типа. В индексах и инстанцированиях <code>a[i]</code> и <code>F[T]</code> значение одиночного имени может зависеть от разрешения имён. <a href="https://go.dev/ref/spec#Type_parameter_declarations">Параметры типов в спецификации Go</a></li>
+  <li><code>chan_prefix</code> нужен для <code>chan&lt;- chan T</code>. При попытке встроить префикс Bison получает две завершённые продукции <code>channel_type</code> с одинаковыми токенами просмотра вперёд. <a href="https://go.dev/ref/spec#Channel_types">Типы каналов в спецификации Go</a></li>
+  <li><code>identifier_list</code> остаётся в объявлениях имён. Перед <code>:=</code> используются выражения, после разбора AST проверяет, что каждый элемент слева является идентификатором.</li>
+</ul>
+<p><a href="conflicts/lalr-refactor/INDEX.html">Число конфликтов каждого кандидата и отчёты Bison</a></p>
+
+<h2>Что требует семантической информации</h2>
+<ul>
+  <li>Существование и вид имени, область его видимости, повторные объявления и наличие нового имени в коротком объявлении.</li>
+  <li>Типы операндов, присваиваемость, допустимость преобразований, аргументы и результаты вызовов, возвращаемые значения.</li>
+  <li>Различение индекса и инстанцирования в <code>a[T]</code>, различение вызова и преобразования в <code>T(x)</code>, вывод и проверка аргументов типов и ограничений.</li>
+  <li>Константность и допустимое значение длины массива, элементы составных литералов, адресуемость целей присваивания.</li>
+  <li>Принадлежность базового типа receiver текущему пакету, допустимость его базового типа и соответствие числа параметров определению. Форма <code>**T</code> и несколько параметров отклоняются уже при проверке AST. <a href="https://go.dev/ref/spec#Method_declarations">Объявления методов в спецификации Go</a></li>
+</ul>
+
+<h2>Проверки до и после</h2>
+<p>Исходная и итоговая сборки проходят C++-тесты, 288 проверок синтаксиса и 74 проверки AST. Для 10 примеров с семантической разметкой проверено ожидаемое принятие парсером. Из 377 сравнённых файлов принято 256, включая пять отдельных примеров из <code>tests/semantic</code>. Для всех 256 совпали HTML и DOT. Прямое сравнение AST также подтвердило виды и ID узлов, порядок детей, координаты, текст, значения рун и флаги завершающей запятой. Изменились диагностики восьми отклонённых файлов, включая шесть ошибок receiver и третьей части <code>for</code>, для которых теперь строится дерево.</p>
+<p>C++-стресс-тесты строят по 4096 элементов в 14 формах списков и проверяют координаты каждого элемента. Трассировка Bison показала постоянную глубину при 128, 512 и 2048 элементах в списках импортов, аргументов и инструкций. При 2048 элементах глубина уменьшилась с 4104 до 10 для импортов, с 4107 до 14 для аргументов и с 4107 до 13 для инструкций. При 512 ветках <code>case</code> глубина уменьшилась с 1550 до 20.</p>
+<p>Из 6492 файлов установленного Go 1.26.2 обе версии принимают 6490. <code>net/netgo_netcgo.go</code> намеренно содержит ошибочную строку как самостоятельную инструкцию. <code>builtin/builtin.go</code> содержит декларацию дженерик-функции без тела, которую текущий корпус проекта ожидает отклонять. Отдельные тесты проекта покрывают дженерик-методы Go 1.27.</p>
+</main>
+</html>

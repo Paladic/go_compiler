@@ -1,0 +1,45 @@
+State 219 conflicts: 6 shift/reduce
+State 219
+
+   82 channel_type: "<-" KW_CHAN . type
+   83 chan_prefix: KW_CHAN .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "("]
+   84            | KW_CHAN . "<-"
+
+    IDENTIFIER    shift, and go to state 3
+    KW_FUNC       shift, and go to state 50
+    KW_INTERFACE  shift, and go to state 51
+    KW_MAP        shift, and go to state 52
+    KW_STRUCT     shift, and go to state 53
+    KW_CHAN       shift, and go to state 54
+    "<-"          shift, and go to state 305
+    "["           shift, and go to state 59
+
+    IDENTIFIER    [reduce using rule 83 (chan_prefix)]
+    KW_FUNC       [reduce using rule 83 (chan_prefix)]
+    KW_INTERFACE  [reduce using rule 83 (chan_prefix)]
+    KW_MAP        [reduce using rule 83 (chan_prefix)]
+    KW_STRUCT     [reduce using rule 83 (chan_prefix)]
+    KW_CHAN       [reduce using rule 83 (chan_prefix)]
+    $default      reduce using rule 83 (chan_prefix)
+
+    type                  go to state 209
+    unparenthesized_type  go to state 62
+    type_name             go to state 63
+    non_name_type         go to state 64
+    constraint_type       go to state 65
+    array_type            go to state 66
+    pointer_type          go to state 67
+    map_type              go to state 68
+    struct_type           go to state 69
+    interface_type        go to state 70
+    function_type         go to state 71
+    channel_type          go to state 72
+    chan_prefix           go to state 73
+    identifier            go to state 91
+    brackets              go to state 78
+    nonempty_brackets     go to state 79
+
+    Conflict between rule 83 and token "*" resolved as reduce ("*" < KW_CHAN).
+    Conflict between rule 83 and token "<-" resolved as shift (KW_CHAN < "<-").
+    Conflict between rule 83 and token "(" resolved as reduce ("(" < KW_CHAN).
+    Conflict between rule 83 and token "[" resolved as shift (KW_CHAN < "[").

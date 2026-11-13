@@ -4,14 +4,9 @@
 #include <deque>
 
 struct AstList {
-    std::deque<AstNode*> items;
+    std::vector<AstNode*> items;
     bool trailingComma = false;
     bool spread = false;
-};
-
-struct AstCases {
-    std::deque<AstNode*> clauses;
-    std::deque<AstNode*> body;
 };
 
 const AstNode* astRoot = nullptr;
@@ -20,14 +15,12 @@ namespace {
     // Deques keep the addresses stored on the LR stack stable.
     std::deque<AstNode> nodes;
     std::deque<AstList> lists;
-    std::deque<AstCases> caseLists;
     AstNode* parsedRoot = nullptr;
 }
 
 void Ast::Reset() {
     astRoot = nullptr;
     parsedRoot = nullptr;
-    caseLists.clear();
     lists.clear();
     nodes.clear();
 }
@@ -50,7 +43,6 @@ bool Ast::Finish(const AstNode** rejectedTree) {
         pending.insert(pending.end(), node->children.rbegin(), node->children.rend());
     }
     lists.clear();
-    caseLists.clear();
     if (accepted) astRoot = parsedRoot;
     else *rejectedTree = parsedRoot;
     return accepted;
@@ -102,11 +94,6 @@ AstList* Ast::Append(AstList* list, AstNode* item) {
     return list;
 }
 
-AstList* Ast::Prepend(AstNode* item, AstList* list) {
-    if (item) list->items.push_front(item);
-    return list;
-}
-
 AstList* Ast::TrailingComma(AstList* list) {
     list->trailingComma = true;
     return list;
@@ -114,17 +101,6 @@ AstList* Ast::TrailingComma(AstList* list) {
 
 AstList* Ast::Spread(AstList* list) {
     list->spread = true;
-    return list;
-}
-
-AstList* Ast::ParameterTail(AstNode* constraint, AstList* rest) {
-    return Prepend(Node(K::TypeParameter, constraint ? constraint->range : SourceRange{}, {constraint}), rest);
-}
-
-AstList* Ast::NameParameter(AstNode* name, AstList* list) {
-    AstNode* parameter = list->items.front();
-    parameter->range = parameter->children.empty() ? name->range : Span(name->range, parameter->range);
-    parameter->children.insert(parameter->children.begin(), name);
     return list;
 }
 
@@ -139,36 +115,25 @@ AstNode* Ast::Group(K kind, SourceRange range, AstList* list) {
     return group;
 }
 
-AstCases* Ast::Cases() {
-    caseLists.emplace_back();
-    return &caseLists.back();
-}
-
-AstCases* Ast::CaseStatement(AstNode* statement, AstCases* rest) {
-    rest->body.push_front(statement);
-    return rest;
-}
-
-AstCases* Ast::AddCase(AstNode* label, AstCases* rest) {
+AstNode* Ast::CaseClause(AstNode* label, AstList* statements) {
     SourceRange bodyRange{};
-    const bool hasBody = !rest->body.empty();
+    const auto& items = statements->items;
+    const bool hasBody = !items.empty();
     MergeSourceRange(bodyRange,
-                     hasBody ? rest->body.front()->range : label->range,
-                     hasBody ? rest->body.back()->range : label->range,
+                     hasBody ? items.front()->range : label->range,
+                     hasBody ? items.back()->range : label->range,
                      label->range, hasBody);
-    AstNode* body = Node(K::CaseBody, bodyRange);
-    body->children.assign(rest->body.begin(), rest->body.end());
-    rest->body.clear();
-    label->children.push_back(body);
-    MergeSourceRange(label->range, label->range, bodyRange, label->range, 2);
-    rest->clauses.push_front(label);
-    return rest;
+    return AppendChild(label, Group(K::CaseBody, bodyRange, statements), Span(label->range, bodyRange));
 }
 
-AstNode* Ast::CaseList(SourceRange range, AstCases* cases) {
-    AstNode* node = Node(K::Cases, range);
-    node->children.assign(cases->clauses.begin(), cases->clauses.end());
-    return node;
+AstNode* Ast::CaseList(SourceRange range, AstList* cases) {
+    if (!cases->items.empty()) range = Span(cases->items.front()->range, range);
+    return Group(K::Cases, range, cases);
+}
+
+AstNode* Ast::Receiver(AstNode* parameters) {
+    parameters->kind = K::Receiver;
+    return parameters;
 }
 
 AstNode* Ast::File(SourceRange range, AstNode* package, AstList* imports, AstList* declarations) {

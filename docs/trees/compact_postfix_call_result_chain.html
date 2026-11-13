@@ -289,10 +289,17 @@ function setupTree() {
     }
     nodes.get(first.id).classList.add("error-node");
   }
-  select(first);
-  const firstNode = nodes.get(first.id);
-  viewport.scrollLeft = Number(firstNode.dataset.x) - viewport.clientWidth / 2;
-  if (diagnostic) viewport.scrollTop = Number(firstNode.dataset.y) - viewport.clientHeight / 2;
+  function focus(row, centerVertically) {
+    select(row);
+    const node = nodes.get(row.id);
+    viewport.scrollLeft = Number(node.dataset.x) * scale - viewport.clientWidth / 2;
+    if (centerVertically) viewport.scrollTop = Number(node.dataset.y) * scale - viewport.clientHeight / 2;
+  }
+  const linked = () => rowById.get(globalThis.location?.hash.slice(1));
+  focus(linked() || first, Boolean(linked() || diagnostic));
+  globalThis.addEventListener?.("hashchange", () => {
+    if (linked()) focus(linked(), true);
+  });
 }
 
 if (byId("graph")) setupTree();
