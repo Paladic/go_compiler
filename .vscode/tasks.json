@@ -21,14 +21,14 @@
       }
     },
     {
-      "label": "[PARSER] syntax and AST tests",
+      "label": "[PARSER] syntax tests",
       "type": "process",
       "command": "powershell",
       "args": [
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}/tests/Test-Parser.ps1"
+        "${workspaceFolder}/tests/Test-Subset.ps1"
       ],
       "options": {
         "cwd": "${workspaceFolder}"

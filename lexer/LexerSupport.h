@@ -19,8 +19,6 @@ namespace LexerSupport {
 
     const std::string* Text(SourceRange location);
     long long RuneValue(std::string_view spelling);
-    int ClassifyToken(int token);
-    void ResumeHeader();
     bool Identifier(SourceRange location);
     // Flex checks the spelling; these check the Unicode scalar value of an escape.
     bool ValidUnicodeEscape(std::string_view spelling);

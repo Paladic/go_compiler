@@ -1,0 +1,1568 @@
+GNU Bison 3.8.2, LALR(1), %expect 0
+The generated parser has no unresolved shift/reduce or reduce/reduce conflicts.
+The status of each experiment describes Bison generation. Language preservation was checked separately.
+
+baseline — Bison generated the parser, states: 595
+
+
+receiver — Bison generated the parser, states: 594
+
+
+invocation — rejected, states: 593
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 333 conflicts: 1 shift/reduce
+State 335 conflicts: 1 shift/reduce
+State 466 conflicts: 1 shift/reduce
+
+argument-end — Bison generated the parser, states: 593
+
+
+combined-argument-tail — rejected, states: 592
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 335 conflicts: 1 shift/reduce
+
+argument-list-reuse — Bison generated the parser, states: 604
+
+
+header-init — Bison generated the parser, states: 587
+
+
+compound-assignment — Bison generated the parser, states: 578
+
+
+array-brackets — Bison generated the parser, states: 587
+
+
+optional-bracket-comma — Bison generated the parser, states: 587
+
+
+optional-type-parameter-comma — Bison generated the parser, states: 587
+
+
+grouped-type-parameters — Bison generated the parser, states: 587
+
+
+inline-function-type — Bison generated the parser, states: 586
+
+
+inline-pointer-type — Bison generated the parser, states: 585
+
+
+case-lists — rejected, states: 592
+candidate.y: error: shift/reduce conflicts: 246 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 529 conflicts: 41 shift/reduce
+State 554 conflicts: 41 shift/reduce
+State 563 conflicts: 41 shift/reduce
+State 569 conflicts: 41 shift/reduce
+State 582 conflicts: 41 shift/reduce
+State 586 conflicts: 41 shift/reduce
+
+case-blocks — Bison generated the parser, states: 588
+
+
+function-body — Bison generated the parser, states: 589
+
+
+struct-field — Bison generated the parser, states: 589
+
+
+for-optional-condition — Bison generated the parser, states: 588
+
+
+unified-for-header — Bison generated the parser, states: 586
+
+
+same-name-list-in-fields — Bison generated the parser, states: 584
+
+
+shared-statement-terminator — Bison generated the parser, states: 586
+
+
+interface-brace — Bison generated the parser, states: 586
+
+
+inline-switch-header — Bison generated the parser, states: 588
+
+
+inline-identifier — Bison generated the parser, states: 587
+
+
+go-defer-primary-expression — Bison generated the parser, states: 585
+
+
+go-defer-call-rule — Bison generated the parser, states: 587
+
+
+use-same-name-list-in-parameters — rejected, states: 588
+candidate.y: error: reduce/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 52 conflicts: 1 reduce/reduce
+State 197 conflicts: 1 reduce/reduce
+
+plain-const-spec — rejected, states: 585
+candidate.y: error: reduce/reduce conflicts: 6 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+candidate.y:195.16-55: warning: rule useless in parser due to conflicts [-Wother]
+  195 | ntifier_list type "=" expression_list
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+candidate.y:196.29-63: warning: rule useless in parser due to conflicts [-Wother]
+  196 |                          | identifier_list "=" expression_list
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+State 177 conflicts: 3 reduce/reduce
+State 278 conflicts: 3 reduce/reduce
+
+merge-postfix-type — rejected, states: 586
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 5 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 335 conflicts: 1 shift/reduce, 5 reduce/reduce
+State 385 conflicts: 1 shift/reduce
+
+general-literal-type — rejected, states: 584
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 215 conflicts: 2 shift/reduce
+
+simplify-bracket-without-special-cases — Bison generated the parser, states: 563
+candidate.y: warning: 1 nonterminal useless in grammar [-Wother]
+candidate.y: warning: 2 rules useless in grammar [-Wother]
+candidate.y:301.1-15: warning: nonterminal useless in grammar: type_terms_tail [-Wother]
+  301 |      | block
+      | ^~~~~~~~~~~~~~~
+
+
+bracket-array-only-expression — rejected, states: 589
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 176 conflicts: 1 shift/reduce
+
+strict-const-list — Bison generated the parser, states: 587
+
+
+full-select-simple-statement — Bison generated the parser, states: 581
+
+
+combine-short-and-assignment — Bison generated the parser, states: 587
+
+
+optional-function-body-for-generics — Bison generated the parser, states: 587
+
+
+arguments-with-all-types — rejected, states: 594
+candidate.y: error: reduce/reduce conflicts: 4 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 362 conflicts: 3 reduce/reduce
+State 452 conflicts: 1 reduce/reduce
+
+inline-chan-prefix — rejected, states: 587
+candidate.y: error: reduce/reduce conflicts: 15 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 332 conflicts: 15 reduce/reduce
+
+merge-result-type — rejected, states: 588
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 199 conflicts: 1 shift/reduce
+
+bracket-array-constraint — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 10 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 262 conflicts: 10 shift/reduce
+
+no-type-terms-tail — rejected, states: 581
+candidate.y:617.15-24: error: symbol ‘identifier’ is used, but is not defined as a token and has no rules
+  617 | ry_expression keyword_type
+      |               ^~~~~~~~~~
+State 135 conflicts: 1 shift/reduce
+State 336 conflicts: 1 shift/reduce
+
+no-non-name-type — rejected, states: 586
+candidate.y: error: shift/reduce conflicts: 8 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 50 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+candidate.y:229.22-41: warning: rule useless in parser due to conflicts [-Wother]
+  229 |           | "*" non_expression_type
+      |                      ^~~~~~~~~~~~~~~~~~~~
+candidate.y:335.9-28: warning: rule useless in parser due to conflicts [-Wother]
+  335 | ession: unary_expression
+      |         ^~~~~~~~~~~~~~~~~~~~
+State 58 conflicts: 14 reduce/reduce
+State 95 conflicts: 7 reduce/reduce
+State 120 conflicts: 6 reduce/reduce
+State 133 conflicts: 2 shift/reduce
+State 149 conflicts: 3 reduce/reduce
+State 152 conflicts: 2 shift/reduce, 5 reduce/reduce
+State 196 conflicts: 2 shift/reduce, 2 reduce/reduce
+State 240 conflicts: 2 shift/reduce, 12 reduce/reduce
+State 270 conflicts: 1 reduce/reduce
+
+no-keyword-type — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 11 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 260 conflicts: 10 shift/reduce
+State 449 conflicts: 1 shift/reduce, 2 reduce/reduce
+
+suffix-instead-of-bracket-name — rejected, states: 586
+candidate.y:216.12-21: error: symbol ‘identifier’ is used, but is not defined as a token and has no rules
+  216 |        | identifier "." identifier
+      |            ^~~~~~~~~~
+
+
+optional-qualifier-and-type-arguments — rejected, states: 588
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 83 conflicts: 1 shift/reduce
+
+postfix-without-precedence — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 83 conflicts: 1 shift/reduce
+State 208 conflicts: 1 shift/reduce
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-name_end — Bison generated the parser, states: 587
+
+
+no-precedence-empty_signature — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 51 conflicts: 1 shift/reduce
+
+no-precedence-chan_bare — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 6 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 6 shift/reduce
+
+no-precedence-left_paren — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 51 conflicts: 1 shift/reduce
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-channel_arrow — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 57 conflicts: 1 shift/reduce
+State 226 conflicts: 1 shift/reduce
+State 334 conflicts: 1 shift/reduce
+
+no-precedence-identifier — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-kw_func — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-kw_interface — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-kw_map — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-kw_struct — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+
+no-precedence-kw_chan — rejected, states: 587
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+State 226 conflicts: 1 shift/reduce
+State 334 conflicts: 1 shift/reduce
+
+use-identifier-token-precedence — Bison generated the parser, states: 587
+
+
+inline-non-name-type — rejected, states: 0
+candidate.y:382.22-34: error: symbol ‘non_name_type’ is used, but is not defined as a token and has no rules
+  382 |          | "(" non_expression_type ")" arguments
+      |                      ^~~~~~~~~~~~~
+
+
+final — Bison generated the parser, states: 587
+
+
+=== Selected states and counterexamples ===
+
+=== invocation ===
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 333 conflicts: 1 shift/reduce
+State 333
+
+  178 argument_list: non_expression_type .  [")", ",", "..."]
+  179              | non_expression_type . "," expression_list
+
+    ","  shift, and go to state 405
+
+    ","       [reduce using rule 178 (argument_list)]
+    $default  reduce using rule 178 (argument_list)
+
+State 335 conflicts: 1 shift/reduce
+State 335
+
+  177 argument_list: expression_list .  [")", ",", "..."]
+  296 expression_list: expression_list . "," expression
+
+    ","  shift, and go to state 282
+
+    ","       [reduce using rule 177 (argument_list)]
+    $default  reduce using rule 177 (argument_list)
+
+State 466 conflicts: 1 shift/reduce
+State 466
+
+  179 argument_list: non_expression_type "," expression_list .  [")", ",", "..."]
+  296 expression_list: expression_list . "," expression
+
+    ","  shift, and go to state 282
+
+    ","       [reduce using rule 179 (argument_list)]
+    $default  reduce using rule 179 (argument_list)
+
+=== combined-argument-tail ===
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 335 conflicts: 1 shift/reduce
+State 335
+
+  175 arguments: "(" argument_list . optional_spread optional_trailing_comma ")"
+  180 argument_list: argument_list . "," expression
+
+    ","    shift, and go to state 405
+    "..."  shift, and go to state 406
+
+    ","       [reduce using rule 176 (optional_spread)]
+    $default  reduce using rule 176 (optional_spread)
+
+    optional_spread  go to state 407
+
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: warning: shift/reduce conflict on token "," [-Wcounterexamples]
+  First example: KW_PACKAGE identifier ";" imports declarations KW_VAR identifier_list "=" "(" argument_list . "," expression optional_spread optional_trailing_comma ")" arguments ";" $end
+  Shift derivation
+    $accept
+    `-> 0: program                                                                                                                                                                                                                                                     $end
+           `-> 1: KW_PACKAGE identifier ";" imports declarations
+                                                    `-> 13: declarations declaration                                                                                                                                                                               ";"
+                                                                         `-> 16: KW_VAR variable_spec
+                                                                                        `-> 29: identifier_list "=" expression_list
+                                                                                                                    `-> 296: expression
+                                                                                                                             `-> 119: unary_expression
+                                                                                                                                      `-> 139: primary_expression
+                                                                                                                                               `-> 151: arguments                                                                                        arguments
+                                                                                                                                                        `-> 175: "(" argument_list                           optional_spread optional_trailing_comma ")"
+                                                                                                                                                                     `-> 180: argument_list . "," expression
+  Second example: KW_PACKAGE identifier ";" imports declarations KW_VAR identifier_list "=" primary_expression "(" argument_list . "," ")" ";" $end
+  Reduce derivation
+    $accept
+    `-> 0: program                                                                                                                                                                                                                                      $end
+           `-> 1: KW_PACKAGE identifier ";" imports declarations
+                                                    `-> 13: declarations declaration                                                                                                                                                                ";"
+                                                                         `-> 16: KW_VAR variable_spec
+                                                                                        `-> 29: identifier_list "=" expression_list
+                                                                                                                    `-> 296: expression
+                                                                                                                             `-> 119: unary_expression
+                                                                                                                                      `-> 139: primary_expression
+                                                                                                                                               `-> 151: primary_expression arguments
+                                                                                                                                                                           `-> 175: "(" argument_list optional_spread   optional_trailing_comma ")"
+                                                                                                                                                                                                      `-> 176: %empty . `-> 318: ","
+
+=== case-lists ===
+candidate.y: error: shift/reduce conflicts: 246 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 529 conflicts: 41 shift/reduce
+State 529
+
+  227 select_cases: select_case_label terminated_statements .  [DECIMAL_LITERAL, BINARY_LITERAL, OCTAL_LITERAL, HEX_LITERAL, RUNE_LITERAL, FLOAT_LITERAL, HEX_FLOAT_LITERAL, IMAGINARY_LITERAL, IDENTIFIER, STRING_LITERAL, RAW_STRING_LITERAL, KW_BREAK, KW_DEFAULT, KW_FUNC, KW_INTERFACE, KW_SELECT, KW_CASE, KW_DEFER, KW_GO, KW_MAP, KW_STRUCT, KW_CHAN, KW_GOTO, KW_SWITCH, KW_CONST, KW_FALLTHROUGH, KW_IF, KW_TYPE, KW_CONTINUE, KW_FOR, KW_RETURN, KW_VAR, "+", "-", "*", "&", "^", "!", "<-", "(", "[", "{", "}", BODY_BRACE]
+  244 terminated_statements: terminated_statements . ";"
+  245                      | terminated_statements . statement ";"
+
+    DECIMAL_LITERAL     shift, and go to state 111
+    BINARY_LITERAL      shift, and go to state 112
+    OCTAL_LITERAL       shift, and go to state 113
+    HEX_LITERAL         shift, and go to state 114
+    RUNE_LITERAL        shift, and go to state 115
+    FLOAT_LITERAL       shift, and go to state 116
+    HEX_FLOAT_LITERAL   shift, and go to state 117
+    IMAGINARY_LITERAL   shift, and go to state 118
+    IDENTIFIER          shift, and go to state 3
+    STRING_LITERAL      shift, and go to state 11
+    RAW_STRING_LITERAL  shift, and go to state 12
+    KW_BREAK            shift, and go to state 358
+    KW_FUNC             shift, and go to state 119
+    KW_INTERFACE        shift, and go to state 50
+    KW_SELECT           shift, and go to state 359
+    KW_DEFER            shift, and go to state 360
+    KW_GO               shift, and go to state 361
+    KW_MAP              shift, and go to state 51
+    KW_STRUCT           shift, and go to state 52
+    KW_CHAN             shift, and go to state 53
+    KW_GOTO             shift, and go to state 362
+    KW_SWITCH           shift, and go to state 363
+    KW_CONST            shift, and go to state 20
+    KW_FALLTHROUGH      shift, and go to state 364
+    KW_IF               shift, and go to state 365
+    KW_TYPE             shift, and go to state 21
+    KW_CONTINUE         shift, and go to state 366
+    KW_FOR              shift, and go to state 367
+    KW_RETURN           shift, and go to state 368
+    KW_VAR              shift, and go to state 22
+    "+"                 shift, and go to state 120
+    "-"                 shift, and go to state 121
+    "*"                 shift, and go to state 169
+    "&"                 shift, and go to state 123
+    "^"                 shift, and go to state 124
+    "!"                 shift, and go to state 125
+    "<-"                shift, and go to state 126
+    "("                 shift, and go to state 170
+    "["                 shift, and go to state 128
+    "{"                 shift, and go to state 104
+    ";"                 shift, and go to state 369
+    BODY_BRACE          shift, and go to state 105
+
+    DECIMAL_LITERAL     [reduce using rule 227 (select_cases)]
+    BINARY_LITERAL      [reduce using rule 227 (select_cases)]
+    OCTAL_LITERAL       [reduce using rule 227 (select_cases)]
+    HEX_LITERAL         [reduce using rule 227 (select_cases)]
+    RUNE_LITERAL        [reduce using rule 227 (select_cases)]
+    FLOAT_LITERAL       [reduce using rule 227 (select_cases)]
+    HEX_FLOAT_LITERAL   [reduce using rule 227 (select_cases)]
+    IMAGINARY_LITERAL   [reduce using rule 227 (select_cases)]
+    IDENTIFIER          [reduce using rule 227 (select_cases)]
+    STRING_LITERAL      [reduce using rule 227 (select_cases)]
+    RAW_STRING_LITERAL  [reduce using rule 227 (select_cases)]
+    KW_BREAK            [reduce using rule 227 (select_cases)]
+    KW_FUNC             [reduce using rule 227 (select_cases)]
+    KW_INTERFACE        [reduce using rule 227 (select_cases)]
+    KW_SELECT           [reduce using rule 227 (select_cases)]
+    KW_DEFER            [reduce using rule 227 (select_cases)]
+    KW_GO               [reduce using rule 227 (select_cases)]
+    KW_MAP              [reduce using rule 227 (select_cases)]
+    KW_STRUCT           [reduce using rule 227 (select_cases)]
+    KW_CHAN             [reduce using rule 227 (select_cases)]
+    KW_GOTO             [reduce using rule 227 (select_cases)]
+    KW_SWITCH           [reduce using rule 227 (select_cases)]
+    KW_CONST            [reduce using rule 227 (select_cases)]
+    KW_FALLTHROUGH      [reduce using rule 227 (select_cases)]
+    KW_IF               [reduce using rule 227 (select_cases)]
+    KW_TYPE             [reduce using rule 227 (select_cases)]
+    KW_CONTINUE         [reduce using rule 227 (select_cases)]
+    KW_FOR              [reduce using rule 227 (select_cases)]
+    KW_RETURN           [reduce using rule 227 (select_cases)]
+    KW_VAR              [reduce using rule 227 (select_cases)]
+    "+"                 [reduce using rule 227 (select_cases)]
+    "-"                 [reduce using rule 227 (select_cases)]
+    "*"                 [reduce using rule 227 (select_cases)]
+    "&"                 [reduce using rule 227 (select_cases)]
+    "^"                 [reduce using rule 227 (select_cases)]
+    "!"                 [reduce using rule 227 (select_cases)]
+    "<-"                [reduce using rule 227 (select_cases)]
+    "("                 [reduce using rule 227 (select_cases)]
+    "["                 [reduce using rule 227 (select_cases)]
+    "{"                 [reduce using rule 227 (select_cases)]
+    BODY_BRACE          [reduce using rule 227 (select_cases)]
+    $default            reduce using rule 227 (select_cases)
+
+    declaration             go to state 370
+    non_name_type           go to state 171
+    keyword_type            go to state 64
+    array_type              go to state 132
+    map_type                go to state 133
+    struct_type             go to state 134
+    interface_type          go to state 68
+    channel_type            go to state 69
+    chan_prefix             go to state 70
+    expression              go to state 371
+    unary_expression        go to state 136
+    primary_expression      go to state 173
+    literal                 go to state 138
+    string_literal          go to state 139
+    composite_literal       go to state 140
+    composite_literal_type  go to state 141
+    if_statement            go to state 372
+    for_statement           go to state 373
+    switch_statement        go to state 374
+    select_statement        go to state 375
+    send_statement          go to state 376
+    block                   go to state 377
+    block_open              go to state 163
+    statement               go to state 556
+    simple_statement        go to state 380
+    assignment              go to state 381
+    labeled_statement       go to state 382
+    identifier              go to state 383
+    expression_list         go to state 384
+    nonempty_brackets       go to state 75
+
+=== use-same-name-list-in-parameters ===
+candidate.y: error: reduce/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 52 conflicts: 1 reduce/reduce
+State 52
+
+   46 type_name: IDENTIFIER .  [")", ","]
+   47          | IDENTIFIER . "." IDENTIFIER
+   48          | IDENTIFIER . nonempty_brackets
+   49          | IDENTIFIER . "." IDENTIFIER nonempty_brackets
+  109 variadic_parameter: IDENTIFIER . "..." type
+  282 identifier_list: IDENTIFIER .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", ","]
+
+    "["    shift, and go to state 113
+    "."    shift, and go to state 114
+    "..."  shift, and go to state 115
+
+    ")"       reduce using rule 46 (type_name)
+    ","       reduce using rule 46 (type_name)
+    ","       [reduce using rule 282 (identifier_list)]
+    $default  reduce using rule 282 (identifier_list)
+
+    nonempty_brackets  go to state 116
+
+    Conflict between rule 282 and token "[" resolved as shift (NAME_END < "[").
+
+State 197 conflicts: 1 reduce/reduce
+State 197
+
+   46 type_name: IDENTIFIER .  [")", ","]
+   47          | IDENTIFIER . "." IDENTIFIER
+   48          | IDENTIFIER . nonempty_brackets
+   49          | IDENTIFIER . "." IDENTIFIER nonempty_brackets
+  282 identifier_list: IDENTIFIER .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", ","]
+
+    "["  shift, and go to state 113
+    "."  shift, and go to state 114
+
+    ")"       reduce using rule 46 (type_name)
+    ","       reduce using rule 46 (type_name)
+    ","       [reduce using rule 282 (identifier_list)]
+    $default  reduce using rule 282 (identifier_list)
+
+    nonempty_brackets  go to state 116
+
+    Conflict between rule 282 and token "[" resolved as shift (NAME_END < "[").
+
+candidate.y: error: reduce/reduce conflicts: 2 found, 0 expected
+candidate.y: warning: reduce/reduce conflict on token "," [-Wcounterexamples]
+  Example: IDENTIFIER . "," IDENTIFIER type
+  First reduce derivation
+    parameter_list
+    `-> 106: parameter_list                                         "," parameter_item
+             `-> 105: parameter_item                                    `-> 108: identifier_list     type
+                      `-> 107: type                                              `-> 282: IDENTIFIER
+                               `-> 41: unparenthesized_type
+                                       `-> 43: type_name
+                                               `-> 46: IDENTIFIER .
+  Second reduce derivation
+    parameter_list
+    `-> 105: parameter_item
+             `-> 108: identifier_list                               type
+                      `-> 283: identifier_list       "," IDENTIFIER
+                               `-> 282: IDENTIFIER .
+candidate.y: warning: reduce/reduce conflict on token "," [-Wcounterexamples]
+  Example: IDENTIFIER . "," IDENTIFIER type
+  First reduce derivation
+    parameter_list
+    `-> 106: parameter_list                                         "," parameter_item
+             `-> 105: parameter_item                                    `-> 108: identifier_list     type
+                      `-> 107: type                                              `-> 282: IDENTIFIER
+                               `-> 41: unparenthesized_type
+                                       `-> 43: type_name
+                                               `-> 46: IDENTIFIER .
+  Second reduce derivation
+    parameter_list
+    `-> 105: parameter_item
+             `-> 108: identifier_list                               type
+                      `-> 283: identifier_list       "," IDENTIFIER
+                               `-> 282: IDENTIFIER .
+
+=== merge-postfix-type ===
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 5 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 335 conflicts: 1 shift/reduce, 5 reduce/reduce
+State 335
+
+   59 non_expression_type: "(" non_expression_type ")" .  ["|", ")", "]", ",", "..."]
+  142 primary_expression: "(" non_expression_type ")" .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "<-", "(", ")", "[", "]", "{", ",", ":", ".", "..."]
+  152                   | "(" non_expression_type ")" . "." IDENTIFIER
+
+    "."  shift, and go to state 439
+
+    "|"       reduce using rule 59 (non_expression_type)
+    "|"       [reduce using rule 142 (primary_expression)]
+    ")"       reduce using rule 59 (non_expression_type)
+    ")"       [reduce using rule 142 (primary_expression)]
+    "]"       reduce using rule 59 (non_expression_type)
+    "]"       [reduce using rule 142 (primary_expression)]
+    ","       reduce using rule 59 (non_expression_type)
+    ","       [reduce using rule 142 (primary_expression)]
+    "."       [reduce using rule 142 (primary_expression)]
+    "..."     reduce using rule 59 (non_expression_type)
+    "..."     [reduce using rule 142 (primary_expression)]
+    $default  reduce using rule 142 (primary_expression)
+
+State 385 conflicts: 1 shift/reduce
+State 385
+
+  142 primary_expression: "(" non_expression_type ")" .  ["+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "&^=", "<<=", ">>=", ":=", "++", "--", "<-", "(", ")", "[", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+  152                   | "(" non_expression_type ")" . "." IDENTIFIER
+
+    "."  shift, and go to state 439
+
+    "."       [reduce using rule 142 (primary_expression)]
+    $default  reduce using rule 142 (primary_expression)
+
+=== general-literal-type ===
+candidate.y: error: shift/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 215 conflicts: 2 shift/reduce
+State 215
+
+   55 keyword_type: KW_FUNC function_signature .  ["|", "(", ")", "]", "{", ",", ".", "...", BODY_BRACE]
+  166 literal: KW_FUNC function_signature . block
+
+    "{"         shift, and go to state 104
+    BODY_BRACE  shift, and go to state 105
+
+    "{"         [reduce using rule 55 (keyword_type)]
+    BODY_BRACE  [reduce using rule 55 (keyword_type)]
+    $default    reduce using rule 55 (keyword_type)
+
+    block       go to state 330
+    block_open  go to state 108
+
+=== bracket-array-only-expression ===
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 176 conflicts: 1 shift/reduce
+State 176
+
+   61 array_type: "[" expression . "]" type
+  115 expression: expression . "||" expression
+  116           | expression . "&&" expression
+  117           | expression . "==" expression
+  118           | expression . "!=" expression
+  119           | expression . "<" expression
+  120           | expression . "<=" expression
+  121           | expression . ">" expression
+  122           | expression . ">=" expression
+  123           | expression . "+" expression
+  124           | expression . "-" expression
+  125           | expression . "|" expression
+  126           | expression . "^" expression
+  127           | expression . "*" expression
+  128           | expression . "/" expression
+  129           | expression . "%" expression
+  130           | expression . "<<" expression
+  131           | expression . ">>" expression
+  132           | expression . "&" expression
+  133           | expression . "&^" expression
+  288 bracket_item: expression .  ["]", ","]
+  294             | expression . "*" non_expression_type type_terms_tail
+  295             | expression . "|" "~" type type_terms_tail
+  296             | expression . "|" non_expression_type type_terms_tail
+
+    "+"   shift, and go to state 231
+    "-"   shift, and go to state 232
+    "*"   shift, and go to state 275
+    "/"   shift, and go to state 234
+    "%"   shift, and go to state 235
+    "&"   shift, and go to state 236
+    "|"   shift, and go to state 276
+    "^"   shift, and go to state 238
+    "&^"  shift, and go to state 239
+    "<<"  shift, and go to state 240
+    ">>"  shift, and go to state 241
+    "&&"  shift, and go to state 242
+    "||"  shift, and go to state 243
+    "=="  shift, and go to state 244
+    "!="  shift, and go to state 245
+    "<"   shift, and go to state 246
+    "<="  shift, and go to state 247
+    ">"   shift, and go to state 248
+    ">="  shift, and go to state 249
+    "]"   shift, and go to state 250
+
+    "]"       [reduce using rule 288 (bracket_item)]
+    $default  reduce using rule 288 (bracket_item)
+
+=== arguments-with-all-types ===
+candidate.y: error: reduce/reduce conflicts: 4 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 362 conflicts: 3 reduce/reduce
+State 362
+
+   46 type_name: IDENTIFIER .  [")", ",", "..."]
+   47          | IDENTIFIER . "." IDENTIFIER
+   48          | IDENTIFIER . nonempty_brackets
+   49          | IDENTIFIER . "." IDENTIFIER nonempty_brackets
+  143 primary_expression: IDENTIFIER .  ["+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "(", ")", "{", ",", "..."]
+
+    "["  shift, and go to state 169
+    "."  shift, and go to state 112
+
+    ")"       reduce using rule 46 (type_name)
+    ")"       [reduce using rule 143 (primary_expression)]
+    ","       reduce using rule 46 (type_name)
+    ","       [reduce using rule 143 (primary_expression)]
+    "..."     reduce using rule 46 (type_name)
+    "..."     [reduce using rule 143 (primary_expression)]
+    $default  reduce using rule 143 (primary_expression)
+
+    nonempty_brackets  go to state 170
+
+    Conflict between rule 143 and token "[" resolved as shift (IDENTIFIER < "[").
+    Conflict between rule 143 and token "." resolved as shift (IDENTIFIER < ".").
+
+State 452 conflicts: 1 reduce/reduce
+State 452
+
+   45 unparenthesized_type: non_name_type .  [")"]
+   57 non_expression_type: non_name_type .  [")"]
+  150 primary_expression: non_name_type . "." IDENTIFIER
+  154                   | non_name_type . "(" expression optional_trailing_comma ")"
+
+    "("  shift, and go to state 232
+    "."  shift, and go to state 233
+
+    ")"       reduce using rule 45 (unparenthesized_type)
+    ")"       [reduce using rule 57 (non_expression_type)]
+    $default  reduce using rule 45 (unparenthesized_type)
+
+=== inline-chan-prefix ===
+candidate.y: error: reduce/reduce conflicts: 15 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 332 conflicts: 15 reduce/reduce
+State 332
+
+   79 channel_type: KW_CHAN type .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+   81             | "<-" KW_CHAN type .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+
+    STRING_LITERAL      reduce using rule 79 (channel_type)
+    STRING_LITERAL      [reduce using rule 81 (channel_type)]
+    RAW_STRING_LITERAL  reduce using rule 79 (channel_type)
+    RAW_STRING_LITERAL  [reduce using rule 81 (channel_type)]
+    "|"                 reduce using rule 79 (channel_type)
+    "|"                 [reduce using rule 81 (channel_type)]
+    "="                 reduce using rule 79 (channel_type)
+    "="                 [reduce using rule 81 (channel_type)]
+    "("                 reduce using rule 79 (channel_type)
+    "("                 [reduce using rule 81 (channel_type)]
+    ")"                 reduce using rule 79 (channel_type)
+    ")"                 [reduce using rule 81 (channel_type)]
+    "]"                 reduce using rule 79 (channel_type)
+    "]"                 [reduce using rule 81 (channel_type)]
+    "{"                 reduce using rule 79 (channel_type)
+    "{"                 [reduce using rule 81 (channel_type)]
+    "}"                 reduce using rule 79 (channel_type)
+    "}"                 [reduce using rule 81 (channel_type)]
+    ","                 reduce using rule 79 (channel_type)
+    ","                 [reduce using rule 81 (channel_type)]
+    ":"                 reduce using rule 79 (channel_type)
+    ":"                 [reduce using rule 81 (channel_type)]
+    "."                 reduce using rule 79 (channel_type)
+    "."                 [reduce using rule 81 (channel_type)]
+    "..."               reduce using rule 79 (channel_type)
+    "..."               [reduce using rule 81 (channel_type)]
+    ";"                 reduce using rule 79 (channel_type)
+    ";"                 [reduce using rule 81 (channel_type)]
+    BODY_BRACE          reduce using rule 79 (channel_type)
+    BODY_BRACE          [reduce using rule 81 (channel_type)]
+    $default            reduce using rule 79 (channel_type)
+
+=== merge-result-type ===
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 199 conflicts: 1 shift/reduce
+State 199
+
+   42 type: "(" type . ")"
+  107 parameter_item: type .  [")", ","]
+
+    ")"  shift, and go to state 217
+
+    ")"       [reduce using rule 107 (parameter_item)]
+    $default  reduce using rule 107 (parameter_item)
+
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: warning: shift/reduce conflict on token ")" [-Wcounterexamples]
+  Example: "(" type . ")"
+  Shift derivation
+    result
+    `-> 111: type
+             `-> 42: "(" type . ")"
+  Reduce derivation
+    result
+    `-> 113: "(" parameter_list           optional_trailing_comma ")"
+                 `-> 105: parameter_item  `-> 113: %empty
+                          `-> 107: type .
+
+=== bracket-array-constraint ===
+candidate.y: error: shift/reduce conflicts: 10 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 262 conflicts: 10 shift/reduce
+State 262
+
+   61 array_type: nonempty_brackets . type
+  153 primary_expression: primary_expression nonempty_brackets .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "<-", "(", "[", "]", "{", ",", ":", "."]
+
+    IDENTIFIER    shift, and go to state 83
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "*"           shift, and go to state 58
+    "<-"          shift, and go to state 59
+    "("           shift, and go to state 60
+    "["           shift, and go to state 62
+
+    IDENTIFIER    [reduce using rule 153 (primary_expression)]
+    KW_FUNC       [reduce using rule 153 (primary_expression)]
+    KW_INTERFACE  [reduce using rule 153 (primary_expression)]
+    KW_MAP        [reduce using rule 153 (primary_expression)]
+    KW_STRUCT     [reduce using rule 153 (primary_expression)]
+    KW_CHAN       [reduce using rule 153 (primary_expression)]
+    "*"           [reduce using rule 153 (primary_expression)]
+    "<-"          [reduce using rule 153 (primary_expression)]
+    "("           [reduce using rule 153 (primary_expression)]
+    "["           [reduce using rule 153 (primary_expression)]
+    $default      reduce using rule 153 (primary_expression)
+
+    type                  go to state 164
+    unparenthesized_type  go to state 65
+    type_name             go to state 66
+    non_name_type         go to state 67
+    keyword_type          go to state 68
+    array_type            go to state 69
+    map_type              go to state 70
+    struct_type           go to state 71
+    interface_type        go to state 72
+    channel_type          go to state 73
+    chan_prefix           go to state 74
+    nonempty_brackets     go to state 78
+
+=== no-type-terms-tail ===
+candidate.y:617.15-24: error: symbol ‘identifier’ is used, but is not defined as a token and has no rules
+  617 | ry_expression keyword_type
+      |               ^~~~~~~~~~
+
+State 135 conflicts: 1 shift/reduce
+State 135
+
+  113 expression: expression . "||" expression
+  114           | expression . "&&" expression
+  115           | expression . "==" expression
+  116           | expression . "!=" expression
+  117           | expression . "<" expression
+  118           | expression . "<=" expression
+  119           | expression . ">" expression
+  120           | expression . ">=" expression
+  121           | expression . "+" expression
+  122           | expression . "-" expression
+  123           | expression . "|" expression
+  124           | expression . "^" expression
+  125           | expression . "*" expression
+  126           | expression . "/" expression
+  127           | expression . "%" expression
+  128           | expression . "<<" expression
+  129           | expression . ">>" expression
+  130           | expression . "&" expression
+  131           | expression . "&^" expression
+  287 bracket_item: expression .  ["|", "]", ","]
+  293             | expression . "*" non_expression_type
+  294             | expression . "|" "~" type
+  295             | expression . "|" non_expression_type
+
+    "+"   shift, and go to state 223
+    "-"   shift, and go to state 224
+    "*"   shift, and go to state 225
+    "/"   shift, and go to state 226
+    "%"   shift, and go to state 227
+    "&"   shift, and go to state 228
+    "|"   shift, and go to state 229
+    "^"   shift, and go to state 230
+    "&^"  shift, and go to state 231
+    "<<"  shift, and go to state 232
+    ">>"  shift, and go to state 233
+    "&&"  shift, and go to state 234
+    "||"  shift, and go to state 235
+    "=="  shift, and go to state 236
+    "!="  shift, and go to state 237
+    "<"   shift, and go to state 238
+    "<="  shift, and go to state 239
+    ">"   shift, and go to state 240
+    ">="  shift, and go to state 241
+
+    "|"       [reduce using rule 287 (bracket_item)]
+    $default  reduce using rule 287 (bracket_item)
+
+State 336 conflicts: 1 shift/reduce
+State 336
+
+  113 expression: expression . "||" expression
+  114           | expression . "&&" expression
+  115           | expression . "==" expression
+  116           | expression . "!=" expression
+  117           | expression . "<" expression
+  118           | expression . "<=" expression
+  119           | expression . ">" expression
+  120           | expression . ">=" expression
+  121           | expression . "+" expression
+  122           | expression . "-" expression
+  123           | expression . "|" expression
+  124           | expression . "^" expression
+  125           | expression . "*" expression
+  126           | expression . "/" expression
+  127           | expression . "%" expression
+  128           | expression . "<<" expression
+  129           | expression . ">>" expression
+  130           | expression . "&" expression
+  131           | expression . "&^" expression
+  287 bracket_item: expression .  ["|", "]", ","]
+  293             | expression . "*" non_expression_type
+  294             | expression . "|" "~" type
+  295             | expression . "|" non_expression_type
+  299 optional_expression: expression .  [":"]
+
+    "+"   shift, and go to state 223
+    "-"   shift, and go to state 224
+    "*"   shift, and go to state 225
+    "/"   shift, and go to state 226
+    "%"   shift, and go to state 227
+    "&"   shift, and go to state 228
+    "|"   shift, and go to state 229
+    "^"   shift, and go to state 230
+    "&^"  shift, and go to state 231
+    "<<"  shift, and go to state 232
+    ">>"  shift, and go to state 233
+    "&&"  shift, and go to state 234
+    "||"  shift, and go to state 235
+    "=="  shift, and go to state 236
+    "!="  shift, and go to state 237
+    "<"   shift, and go to state 238
+    "<="  shift, and go to state 239
+    ">"   shift, and go to state 240
+    ">="  shift, and go to state 241
+
+    "|"       [reduce using rule 287 (bracket_item)]
+    ":"       reduce using rule 299 (optional_expression)
+    $default  reduce using rule 287 (bracket_item)
+
+=== no-keyword-type ===
+candidate.y: error: shift/reduce conflicts: 11 found, 0 expected
+candidate.y: error: reduce/reduce conflicts: 2 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 260 conflicts: 10 shift/reduce
+State 260
+
+   60 array_type: nonempty_brackets . type
+  152 primary_expression: primary_expression nonempty_brackets .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "+", "-", "*", "/", "%", "&", "|", "^", "&^", "<<", ">>", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "<-", "(", "[", "]", "{", ",", ":", "."]
+
+    IDENTIFIER    shift, and go to state 82
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "*"           shift, and go to state 58
+    "<-"          shift, and go to state 59
+    "("           shift, and go to state 60
+    "["           shift, and go to state 62
+
+    IDENTIFIER    [reduce using rule 152 (primary_expression)]
+    KW_FUNC       [reduce using rule 152 (primary_expression)]
+    KW_INTERFACE  [reduce using rule 152 (primary_expression)]
+    KW_MAP        [reduce using rule 152 (primary_expression)]
+    KW_STRUCT     [reduce using rule 152 (primary_expression)]
+    KW_CHAN       [reduce using rule 152 (primary_expression)]
+    "*"           [reduce using rule 152 (primary_expression)]
+    "<-"          [reduce using rule 152 (primary_expression)]
+    "("           [reduce using rule 152 (primary_expression)]
+    "["           [reduce using rule 152 (primary_expression)]
+    $default      reduce using rule 152 (primary_expression)
+
+    type                  go to state 163
+    unparenthesized_type  go to state 65
+    type_name             go to state 66
+    non_name_type         go to state 67
+    array_type            go to state 68
+    map_type              go to state 69
+    struct_type           go to state 70
+    interface_type        go to state 71
+    channel_type          go to state 72
+    chan_prefix           go to state 73
+    nonempty_brackets     go to state 77
+
+State 449 conflicts: 1 shift/reduce, 2 reduce/reduce
+State 449
+
+   59 array_type: "[" "]" type .  ["|", "]", ","]
+  290 bracket_item: primary_expression "[" "]" type . type_terms_tail
+
+    "|"  shift, and go to state 377
+
+    "|"       [reduce using rule 59 (array_type)]
+    "]"       reduce using rule 59 (array_type)
+    "]"       [reduce using rule 90 (type_terms_tail)]
+    ","       reduce using rule 59 (array_type)
+    ","       [reduce using rule 90 (type_terms_tail)]
+    $default  reduce using rule 59 (array_type)
+
+    type_terms_tail  go to state 505
+
+=== optional-qualifier-and-type-arguments ===
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 83 conflicts: 1 shift/reduce
+State 83
+
+   46 type_name: IDENTIFIER . optional_type_arguments
+   47          | IDENTIFIER . "." IDENTIFIER optional_type_arguments
+
+    "["  shift, and go to state 170
+    "."  shift, and go to state 112
+
+    "."       [reduce using rule 48 (optional_type_arguments)]
+    $default  reduce using rule 48 (optional_type_arguments)
+
+    optional_type_arguments  go to state 115
+    nonempty_brackets        go to state 171
+
+=== postfix-without-precedence ===
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 83 conflicts: 1 shift/reduce
+State 83
+
+   46 type_name: IDENTIFIER .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+   47          | IDENTIFIER . "." IDENTIFIER
+   48          | IDENTIFIER . nonempty_brackets
+   49          | IDENTIFIER . "." IDENTIFIER nonempty_brackets
+
+    "["  shift, and go to state 169
+    "."  shift, and go to state 112
+
+    "."       [reduce using rule 46 (type_name)]
+    $default  reduce using rule 46 (type_name)
+
+    nonempty_brackets  go to state 170
+
+State 208 conflicts: 1 shift/reduce
+State 208
+
+   46 type_name: IDENTIFIER .  [STRING_LITERAL, RAW_STRING_LITERAL, "}", ";"]
+   47          | IDENTIFIER . "." IDENTIFIER
+   48          | IDENTIFIER . nonempty_brackets
+   49          | IDENTIFIER . "." IDENTIFIER nonempty_brackets
+   67 field_declaration: IDENTIFIER . array_type optional_struct_tag
+  282 identifier_list: IDENTIFIER .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", "[", ","]
+
+    "["  shift, and go to state 62
+    "."  shift, and go to state 112
+
+    STRING_LITERAL      reduce using rule 46 (type_name)
+    RAW_STRING_LITERAL  reduce using rule 46 (type_name)
+    "["                 [reduce using rule 282 (identifier_list)]
+    "}"                 reduce using rule 46 (type_name)
+    ";"                 reduce using rule 46 (type_name)
+    $default            reduce using rule 282 (identifier_list)
+
+    array_type         go to state 325
+    nonempty_brackets  go to state 115
+
+State 226 conflicts: 1 shift/reduce
+State 226
+
+   80 channel_type: "<-" KW_CHAN . type
+   81 chan_prefix: KW_CHAN .  ["["]
+   82            | KW_CHAN . "<-"
+
+    IDENTIFIER    shift, and go to state 83
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "*"           shift, and go to state 58
+    "<-"          shift, and go to state 334
+    "("           shift, and go to state 60
+    "["           shift, and go to state 62
+
+    "["  [reduce using rule 81 (chan_prefix)]
+
+    type                  go to state 215
+    unparenthesized_type  go to state 65
+    type_name             go to state 66
+    non_name_type         go to state 67
+    keyword_type          go to state 68
+    array_type            go to state 69
+    map_type              go to state 70
+    struct_type           go to state 71
+    interface_type        go to state 72
+    channel_type          go to state 73
+    chan_prefix           go to state 74
+    nonempty_brackets     go to state 78
+
+    Conflict between rule 81 and token IDENTIFIER resolved as shift (CHAN_BARE < IDENTIFIER).
+    Conflict between rule 81 and token KW_FUNC resolved as shift (CHAN_BARE < KW_FUNC).
+    Conflict between rule 81 and token KW_INTERFACE resolved as shift (CHAN_BARE < KW_INTERFACE).
+    Conflict between rule 81 and token KW_MAP resolved as shift (CHAN_BARE < KW_MAP).
+    Conflict between rule 81 and token KW_STRUCT resolved as shift (CHAN_BARE < KW_STRUCT).
+    Conflict between rule 81 and token KW_CHAN resolved as shift (CHAN_BARE < KW_CHAN).
+    Conflict between rule 81 and token "*" resolved as shift (CHAN_BARE < "*").
+    Conflict between rule 81 and token "<-" resolved as shift (CHAN_BARE < "<-").
+    Conflict between rule 81 and token "(" resolved as shift (CHAN_BARE < "(").
+
+=== no-precedence-empty_signature ===
+candidate.y: error: shift/reduce conflicts: 1 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 51 conflicts: 1 shift/reduce
+State 51
+
+   99 function_signature: parameters .  [STRING_LITERAL, RAW_STRING_LITERAL, "|", "=", "(", ")", "]", "{", "}", ",", ":", ".", "...", ";", BODY_BRACE]
+  100                   | parameters . result
+
+    IDENTIFIER    shift, and go to state 83
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "*"           shift, and go to state 58
+    "<-"          shift, and go to state 59
+    "("           shift, and go to state 109
+    "["           shift, and go to state 62
+
+    "("       [reduce using rule 99 (function_signature)]
+    $default  reduce using rule 99 (function_signature)
+
+    unparenthesized_type  go to state 110
+    type_name             go to state 66
+    non_name_type         go to state 67
+    keyword_type          go to state 68
+    array_type            go to state 69
+    map_type              go to state 70
+    struct_type           go to state 71
+    interface_type        go to state 72
+    channel_type          go to state 73
+    chan_prefix           go to state 74
+    result                go to state 111
+    nonempty_brackets     go to state 78
+
+=== no-precedence-chan_bare ===
+candidate.y: error: shift/reduce conflicts: 6 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 226 conflicts: 6 shift/reduce
+State 226
+
+   80 channel_type: "<-" KW_CHAN . type
+   81 chan_prefix: KW_CHAN .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "("]
+   82            | KW_CHAN . "<-"
+
+    IDENTIFIER    shift, and go to state 83
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "<-"          shift, and go to state 334
+    "["           shift, and go to state 62
+
+    IDENTIFIER    [reduce using rule 81 (chan_prefix)]
+    KW_FUNC       [reduce using rule 81 (chan_prefix)]
+    KW_INTERFACE  [reduce using rule 81 (chan_prefix)]
+    KW_MAP        [reduce using rule 81 (chan_prefix)]
+    KW_STRUCT     [reduce using rule 81 (chan_prefix)]
+    KW_CHAN       [reduce using rule 81 (chan_prefix)]
+    $default      reduce using rule 81 (chan_prefix)
+
+    type                  go to state 215
+    unparenthesized_type  go to state 65
+    type_name             go to state 66
+    non_name_type         go to state 67
+    keyword_type          go to state 68
+    array_type            go to state 69
+    map_type              go to state 70
+    struct_type           go to state 71
+    interface_type        go to state 72
+    channel_type          go to state 73
+    chan_prefix           go to state 74
+    nonempty_brackets     go to state 78
+
+    Conflict between rule 81 and token "*" resolved as reduce ("*" < KW_CHAN).
+    Conflict between rule 81 and token "<-" resolved as shift (KW_CHAN < "<-").
+    Conflict between rule 81 and token "(" resolved as reduce ("(" < KW_CHAN).
+    Conflict between rule 81 and token "[" resolved as shift (KW_CHAN < "[").
+
+=== no-precedence-channel_arrow ===
+candidate.y: error: shift/reduce conflicts: 3 found, 0 expected
+candidate.y: note: rerun with option '-Wcounterexamples' to generate conflict counterexamples
+
+State 57 conflicts: 1 shift/reduce
+State 57
+
+   81 chan_prefix: KW_CHAN .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", "["]
+   82            | KW_CHAN . "<-"
+
+    "<-"  shift, and go to state 120
+
+    "<-"      [reduce using rule 81 (chan_prefix)]
+    $default  reduce using rule 81 (chan_prefix)
+
+State 226 conflicts: 1 shift/reduce
+State 226
+
+   80 channel_type: "<-" KW_CHAN . type
+   81 chan_prefix: KW_CHAN .  ["<-"]
+   82            | KW_CHAN . "<-"
+
+    IDENTIFIER    shift, and go to state 83
+    KW_FUNC       shift, and go to state 53
+    KW_INTERFACE  shift, and go to state 54
+    KW_MAP        shift, and go to state 55
+    KW_STRUCT     shift, and go to state 56
+    KW_CHAN       shift, and go to state 57
+    "*"           shift, and go to state 58
+    "<-"          shift, and go to state 334
+    "("           shift, and go to state 60
+    "["           shift, and go to state 62
+
+    "<-"  [reduce using rule 81 (chan_prefix)]
+
+    type                  go to state 215
+    unparenthesized_type  go to state 65
+    type_name             go to state 66
+    non_name_type         go to state 67
+    keyword_type          go to state 68
+    array_type            go to state 69
+    map_type              go to state 70
+    struct_type           go to state 71
+    interface_type        go to state 72
+    channel_type          go to state 73
+    chan_prefix           go to state 74
+    nonempty_brackets     go to state 78
+
+    Conflict between rule 81 and token IDENTIFIER resolved as shift (CHAN_BARE < IDENTIFIER).
+    Conflict between rule 81 and token KW_FUNC resolved as shift (CHAN_BARE < KW_FUNC).
+    Conflict between rule 81 and token KW_INTERFACE resolved as shift (CHAN_BARE < KW_INTERFACE).
+    Conflict between rule 81 and token KW_MAP resolved as shift (CHAN_BARE < KW_MAP).
+    Conflict between rule 81 and token KW_STRUCT resolved as shift (CHAN_BARE < KW_STRUCT).
+    Conflict between rule 81 and token KW_CHAN resolved as shift (CHAN_BARE < KW_CHAN).
+    Conflict between rule 81 and token "*" resolved as shift (CHAN_BARE < "*").
+    Conflict between rule 81 and token "(" resolved as shift (CHAN_BARE < "(").
+    Conflict between rule 81 and token "[" resolved as shift (CHAN_BARE < "[").
+
+State 334 conflicts: 1 shift/reduce
+State 334
+
+   80 channel_type: "<-" . KW_CHAN type
+   82 chan_prefix: KW_CHAN "<-" .  [IDENTIFIER, KW_FUNC, KW_INTERFACE, KW_MAP, KW_STRUCT, KW_CHAN, "*", "<-", "(", "["]
+
+    KW_CHAN  shift, and go to state 122
+
+    KW_CHAN   [reduce using rule 82 (chan_prefix)]
+    $default  reduce using rule 82 (chan_prefix)
+
+=== Final shift/reduce decisions with precedence levels ===
+    Conflict between rule 99 and token "(" resolved as shift (EMPTY_SIGNATURE < "(").
+    Conflict between rule 81 and token "<-" resolved as shift (CHAN_BARE < "<-").
+    Conflict between rule 46 and token "." resolved as shift (IDENTIFIER < ".").
+    Conflict between rule 282 and token "[" resolved as shift (IDENTIFIER < "[").
+    Conflict between rule 81 and token IDENTIFIER resolved as shift (CHAN_BARE < IDENTIFIER).
+    Conflict between rule 81 and token KW_FUNC resolved as shift (CHAN_BARE < KW_FUNC).
+    Conflict between rule 81 and token KW_INTERFACE resolved as shift (CHAN_BARE < KW_INTERFACE).
+    Conflict between rule 81 and token KW_MAP resolved as shift (CHAN_BARE < KW_MAP).
+    Conflict between rule 81 and token KW_STRUCT resolved as shift (CHAN_BARE < KW_STRUCT).
+    Conflict between rule 81 and token KW_CHAN resolved as shift (CHAN_BARE < KW_CHAN).
+    Conflict between rule 81 and token "*" resolved as shift (CHAN_BARE < "*").
+    Conflict between rule 81 and token "<-" resolved as shift (CHAN_BARE < "<-").
+    Conflict between rule 81 and token "(" resolved as shift (CHAN_BARE < "(").
+    Conflict between rule 81 and token "[" resolved as shift (CHAN_BARE < "[").
+    Conflict between rule 82 and token KW_CHAN resolved as reduce (KW_CHAN < "<-").
+    Conflict between rule 123 and token "*" resolved as shift ("+" < "*").
+    Conflict between rule 123 and token "/" resolved as shift ("+" < "/").
+    Conflict between rule 123 and token "%" resolved as shift ("+" < "%").
+    Conflict between rule 123 and token "&" resolved as shift ("+" < "&").
+    Conflict between rule 123 and token "&^" resolved as shift ("+" < "&^").
+    Conflict between rule 123 and token "<<" resolved as shift ("+" < "<<").
+    Conflict between rule 123 and token ">>" resolved as shift ("+" < ">>").
+    Conflict between rule 123 and token "&&" resolved as reduce ("&&" < "+").
+    Conflict between rule 123 and token "||" resolved as reduce ("||" < "+").
+    Conflict between rule 123 and token "==" resolved as reduce ("==" < "+").
+    Conflict between rule 123 and token "!=" resolved as reduce ("!=" < "+").
+    Conflict between rule 123 and token "<" resolved as reduce ("<" < "+").
+    Conflict between rule 123 and token "<=" resolved as reduce ("<=" < "+").
+    Conflict between rule 123 and token ">" resolved as reduce (">" < "+").
+    Conflict between rule 123 and token ">=" resolved as reduce (">=" < "+").
+    Conflict between rule 124 and token "*" resolved as shift ("-" < "*").
+    Conflict between rule 124 and token "/" resolved as shift ("-" < "/").
+    Conflict between rule 124 and token "%" resolved as shift ("-" < "%").
+    Conflict between rule 124 and token "&" resolved as shift ("-" < "&").
+    Conflict between rule 124 and token "&^" resolved as shift ("-" < "&^").
+    Conflict between rule 124 and token "<<" resolved as shift ("-" < "<<").
+    Conflict between rule 124 and token ">>" resolved as shift ("-" < ">>").
+    Conflict between rule 124 and token "&&" resolved as reduce ("&&" < "-").
+    Conflict between rule 124 and token "||" resolved as reduce ("||" < "-").
+    Conflict between rule 124 and token "==" resolved as reduce ("==" < "-").
+    Conflict between rule 124 and token "!=" resolved as reduce ("!=" < "-").
+    Conflict between rule 124 and token "<" resolved as reduce ("<" < "-").
+    Conflict between rule 124 and token "<=" resolved as reduce ("<=" < "-").
+    Conflict between rule 124 and token ">" resolved as reduce (">" < "-").
+    Conflict between rule 124 and token ">=" resolved as reduce (">=" < "-").
+    Conflict between rule 127 and token "+" resolved as reduce ("+" < "*").
+    Conflict between rule 127 and token "-" resolved as reduce ("-" < "*").
+    Conflict between rule 127 and token "|" resolved as reduce ("|" < "*").
+    Conflict between rule 127 and token "^" resolved as reduce ("^" < "*").
+    Conflict between rule 127 and token "&&" resolved as reduce ("&&" < "*").
+    Conflict between rule 127 and token "||" resolved as reduce ("||" < "*").
+    Conflict between rule 127 and token "==" resolved as reduce ("==" < "*").
+    Conflict between rule 127 and token "!=" resolved as reduce ("!=" < "*").
+    Conflict between rule 127 and token "<" resolved as reduce ("<" < "*").
+    Conflict between rule 127 and token "<=" resolved as reduce ("<=" < "*").
+    Conflict between rule 127 and token ">" resolved as reduce (">" < "*").
+    Conflict between rule 127 and token ">=" resolved as reduce (">=" < "*").
+    Conflict between rule 128 and token "+" resolved as reduce ("+" < "/").
+    Conflict between rule 128 and token "-" resolved as reduce ("-" < "/").
+    Conflict between rule 128 and token "|" resolved as reduce ("|" < "/").
+    Conflict between rule 128 and token "^" resolved as reduce ("^" < "/").
+    Conflict between rule 128 and token "&&" resolved as reduce ("&&" < "/").
+    Conflict between rule 128 and token "||" resolved as reduce ("||" < "/").
+    Conflict between rule 128 and token "==" resolved as reduce ("==" < "/").
+    Conflict between rule 128 and token "!=" resolved as reduce ("!=" < "/").
+    Conflict between rule 128 and token "<" resolved as reduce ("<" < "/").
+    Conflict between rule 128 and token "<=" resolved as reduce ("<=" < "/").
+    Conflict between rule 128 and token ">" resolved as reduce (">" < "/").
+    Conflict between rule 128 and token ">=" resolved as reduce (">=" < "/").
+    Conflict between rule 129 and token "+" resolved as reduce ("+" < "%").
+    Conflict between rule 129 and token "-" resolved as reduce ("-" < "%").
+    Conflict between rule 129 and token "|" resolved as reduce ("|" < "%").
+    Conflict between rule 129 and token "^" resolved as reduce ("^" < "%").
+    Conflict between rule 129 and token "&&" resolved as reduce ("&&" < "%").
+    Conflict between rule 129 and token "||" resolved as reduce ("||" < "%").
+    Conflict between rule 129 and token "==" resolved as reduce ("==" < "%").
+    Conflict between rule 129 and token "!=" resolved as reduce ("!=" < "%").
+    Conflict between rule 129 and token "<" resolved as reduce ("<" < "%").
+    Conflict between rule 129 and token "<=" resolved as reduce ("<=" < "%").
+    Conflict between rule 129 and token ">" resolved as reduce (">" < "%").
+    Conflict between rule 129 and token ">=" resolved as reduce (">=" < "%").
+    Conflict between rule 132 and token "+" resolved as reduce ("+" < "&").
+    Conflict between rule 132 and token "-" resolved as reduce ("-" < "&").
+    Conflict between rule 132 and token "|" resolved as reduce ("|" < "&").
+    Conflict between rule 132 and token "^" resolved as reduce ("^" < "&").
+    Conflict between rule 132 and token "&&" resolved as reduce ("&&" < "&").
+    Conflict between rule 132 and token "||" resolved as reduce ("||" < "&").
+    Conflict between rule 132 and token "==" resolved as reduce ("==" < "&").
+    Conflict between rule 132 and token "!=" resolved as reduce ("!=" < "&").
+    Conflict between rule 132 and token "<" resolved as reduce ("<" < "&").
+    Conflict between rule 132 and token "<=" resolved as reduce ("<=" < "&").
+    Conflict between rule 132 and token ">" resolved as reduce (">" < "&").
+    Conflict between rule 132 and token ">=" resolved as reduce (">=" < "&").
+    Conflict between rule 125 and token "*" resolved as shift ("|" < "*").
+    Conflict between rule 125 and token "/" resolved as shift ("|" < "/").
+    Conflict between rule 125 and token "%" resolved as shift ("|" < "%").
+    Conflict between rule 125 and token "&" resolved as shift ("|" < "&").
+    Conflict between rule 125 and token "&^" resolved as shift ("|" < "&^").
+    Conflict between rule 125 and token "<<" resolved as shift ("|" < "<<").
+    Conflict between rule 125 and token ">>" resolved as shift ("|" < ">>").
+    Conflict between rule 125 and token "&&" resolved as reduce ("&&" < "|").
+    Conflict between rule 125 and token "||" resolved as reduce ("||" < "|").
+    Conflict between rule 125 and token "==" resolved as reduce ("==" < "|").
+    Conflict between rule 125 and token "!=" resolved as reduce ("!=" < "|").
+    Conflict between rule 125 and token "<" resolved as reduce ("<" < "|").
+    Conflict between rule 125 and token "<=" resolved as reduce ("<=" < "|").
+    Conflict between rule 125 and token ">" resolved as reduce (">" < "|").
+    Conflict between rule 125 and token ">=" resolved as reduce (">=" < "|").
+    Conflict between rule 126 and token "*" resolved as shift ("^" < "*").
+    Conflict between rule 126 and token "/" resolved as shift ("^" < "/").
+    Conflict between rule 126 and token "%" resolved as shift ("^" < "%").
+    Conflict between rule 126 and token "&" resolved as shift ("^" < "&").
+    Conflict between rule 126 and token "&^" resolved as shift ("^" < "&^").
+    Conflict between rule 126 and token "<<" resolved as shift ("^" < "<<").
+    Conflict between rule 126 and token ">>" resolved as shift ("^" < ">>").
+    Conflict between rule 126 and token "&&" resolved as reduce ("&&" < "^").
+    Conflict between rule 126 and token "||" resolved as reduce ("||" < "^").
+    Conflict between rule 126 and token "==" resolved as reduce ("==" < "^").
+    Conflict between rule 126 and token "!=" resolved as reduce ("!=" < "^").
+    Conflict between rule 126 and token "<" resolved as reduce ("<" < "^").
+    Conflict between rule 126 and token "<=" resolved as reduce ("<=" < "^").
+    Conflict between rule 126 and token ">" resolved as reduce (">" < "^").
+    Conflict between rule 126 and token ">=" resolved as reduce (">=" < "^").
+    Conflict between rule 133 and token "+" resolved as reduce ("+" < "&^").
+    Conflict between rule 133 and token "-" resolved as reduce ("-" < "&^").
+    Conflict between rule 133 and token "|" resolved as reduce ("|" < "&^").
+    Conflict between rule 133 and token "^" resolved as reduce ("^" < "&^").
+    Conflict between rule 133 and token "&&" resolved as reduce ("&&" < "&^").
+    Conflict between rule 133 and token "||" resolved as reduce ("||" < "&^").
+    Conflict between rule 133 and token "==" resolved as reduce ("==" < "&^").
+    Conflict between rule 133 and token "!=" resolved as reduce ("!=" < "&^").
+    Conflict between rule 133 and token "<" resolved as reduce ("<" < "&^").
+    Conflict between rule 133 and token "<=" resolved as reduce ("<=" < "&^").
+    Conflict between rule 133 and token ">" resolved as reduce (">" < "&^").
+    Conflict between rule 133 and token ">=" resolved as reduce (">=" < "&^").
+    Conflict between rule 130 and token "+" resolved as reduce ("+" < "<<").
+    Conflict between rule 130 and token "-" resolved as reduce ("-" < "<<").
+    Conflict between rule 130 and token "|" resolved as reduce ("|" < "<<").
+    Conflict between rule 130 and token "^" resolved as reduce ("^" < "<<").
+    Conflict between rule 130 and token "&&" resolved as reduce ("&&" < "<<").
+    Conflict between rule 130 and token "||" resolved as reduce ("||" < "<<").
+    Conflict between rule 130 and token "==" resolved as reduce ("==" < "<<").
+    Conflict between rule 130 and token "!=" resolved as reduce ("!=" < "<<").
+    Conflict between rule 130 and token "<" resolved as reduce ("<" < "<<").
+    Conflict between rule 130 and token "<=" resolved as reduce ("<=" < "<<").
+    Conflict between rule 130 and token ">" resolved as reduce (">" < "<<").
+    Conflict between rule 130 and token ">=" resolved as reduce (">=" < "<<").
+    Conflict between rule 131 and token "+" resolved as reduce ("+" < ">>").
+    Conflict between rule 131 and token "-" resolved as reduce ("-" < ">>").
+    Conflict between rule 131 and token "|" resolved as reduce ("|" < ">>").
+    Conflict between rule 131 and token "^" resolved as reduce ("^" < ">>").
+    Conflict between rule 131 and token "&&" resolved as reduce ("&&" < ">>").
+    Conflict between rule 131 and token "||" resolved as reduce ("||" < ">>").
+    Conflict between rule 131 and token "==" resolved as reduce ("==" < ">>").
+    Conflict between rule 131 and token "!=" resolved as reduce ("!=" < ">>").
+    Conflict between rule 131 and token "<" resolved as reduce ("<" < ">>").
+    Conflict between rule 131 and token "<=" resolved as reduce ("<=" < ">>").
+    Conflict between rule 131 and token ">" resolved as reduce (">" < ">>").
+    Conflict between rule 131 and token ">=" resolved as reduce (">=" < ">>").
+    Conflict between rule 116 and token "+" resolved as shift ("&&" < "+").
+    Conflict between rule 116 and token "-" resolved as shift ("&&" < "-").
+    Conflict between rule 116 and token "*" resolved as shift ("&&" < "*").
+    Conflict between rule 116 and token "/" resolved as shift ("&&" < "/").
+    Conflict between rule 116 and token "%" resolved as shift ("&&" < "%").
+    Conflict between rule 116 and token "&" resolved as shift ("&&" < "&").
+    Conflict between rule 116 and token "|" resolved as shift ("&&" < "|").
+    Conflict between rule 116 and token "^" resolved as shift ("&&" < "^").
+    Conflict between rule 116 and token "&^" resolved as shift ("&&" < "&^").
+    Conflict between rule 116 and token "<<" resolved as shift ("&&" < "<<").
+    Conflict between rule 116 and token ">>" resolved as shift ("&&" < ">>").
+    Conflict between rule 116 and token "||" resolved as reduce ("||" < "&&").
+    Conflict between rule 116 and token "==" resolved as shift ("&&" < "==").
+    Conflict between rule 116 and token "!=" resolved as shift ("&&" < "!=").
+    Conflict between rule 116 and token "<" resolved as shift ("&&" < "<").
+    Conflict between rule 116 and token "<=" resolved as shift ("&&" < "<=").
+    Conflict between rule 116 and token ">" resolved as shift ("&&" < ">").
+    Conflict between rule 116 and token ">=" resolved as shift ("&&" < ">=").
+    Conflict between rule 115 and token "+" resolved as shift ("||" < "+").
+    Conflict between rule 115 and token "-" resolved as shift ("||" < "-").
+    Conflict between rule 115 and token "*" resolved as shift ("||" < "*").
+    Conflict between rule 115 and token "/" resolved as shift ("||" < "/").
+    Conflict between rule 115 and token "%" resolved as shift ("||" < "%").
+    Conflict between rule 115 and token "&" resolved as shift ("||" < "&").
+    Conflict between rule 115 and token "|" resolved as shift ("||" < "|").
+    Conflict between rule 115 and token "^" resolved as shift ("||" < "^").
+    Conflict between rule 115 and token "&^" resolved as shift ("||" < "&^").
+    Conflict between rule 115 and token "<<" resolved as shift ("||" < "<<").
+    Conflict between rule 115 and token ">>" resolved as shift ("||" < ">>").
+    Conflict between rule 115 and token "&&" resolved as shift ("||" < "&&").
+    Conflict between rule 115 and token "==" resolved as shift ("||" < "==").
+    Conflict between rule 115 and token "!=" resolved as shift ("||" < "!=").
+    Conflict between rule 115 and token "<" resolved as shift ("||" < "<").
+    Conflict between rule 115 and token "<=" resolved as shift ("||" < "<=").
+    Conflict between rule 115 and token ">" resolved as shift ("||" < ">").
+    Conflict between rule 115 and token ">=" resolved as shift ("||" < ">=").
+    Conflict between rule 117 and token "+" resolved as shift ("==" < "+").
+    Conflict between rule 117 and token "-" resolved as shift ("==" < "-").
+    Conflict between rule 117 and token "*" resolved as shift ("==" < "*").
+    Conflict between rule 117 and token "/" resolved as shift ("==" < "/").
+    Conflict between rule 117 and token "%" resolved as shift ("==" < "%").
+    Conflict between rule 117 and token "&" resolved as shift ("==" < "&").
+    Conflict between rule 117 and token "|" resolved as shift ("==" < "|").
+    Conflict between rule 117 and token "^" resolved as shift ("==" < "^").
+    Conflict between rule 117 and token "&^" resolved as shift ("==" < "&^").
+    Conflict between rule 117 and token "<<" resolved as shift ("==" < "<<").
+    Conflict between rule 117 and token ">>" resolved as shift ("==" < ">>").
+    Conflict between rule 117 and token "&&" resolved as reduce ("&&" < "==").
+    Conflict between rule 117 and token "||" resolved as reduce ("||" < "==").
+    Conflict between rule 118 and token "+" resolved as shift ("!=" < "+").
+    Conflict between rule 118 and token "-" resolved as shift ("!=" < "-").
+    Conflict between rule 118 and token "*" resolved as shift ("!=" < "*").
+    Conflict between rule 118 and token "/" resolved as shift ("!=" < "/").
+    Conflict between rule 118 and token "%" resolved as shift ("!=" < "%").
+    Conflict between rule 118 and token "&" resolved as shift ("!=" < "&").
+    Conflict between rule 118 and token "|" resolved as shift ("!=" < "|").
+    Conflict between rule 118 and token "^" resolved as shift ("!=" < "^").
+    Conflict between rule 118 and token "&^" resolved as shift ("!=" < "&^").
+    Conflict between rule 118 and token "<<" resolved as shift ("!=" < "<<").
+    Conflict between rule 118 and token ">>" resolved as shift ("!=" < ">>").
+    Conflict between rule 118 and token "&&" resolved as reduce ("&&" < "!=").
+    Conflict between rule 118 and token "||" resolved as reduce ("||" < "!=").
+    Conflict between rule 119 and token "+" resolved as shift ("<" < "+").
+    Conflict between rule 119 and token "-" resolved as shift ("<" < "-").
+    Conflict between rule 119 and token "*" resolved as shift ("<" < "*").
+    Conflict between rule 119 and token "/" resolved as shift ("<" < "/").
+    Conflict between rule 119 and token "%" resolved as shift ("<" < "%").
+    Conflict between rule 119 and token "&" resolved as shift ("<" < "&").
+    Conflict between rule 119 and token "|" resolved as shift ("<" < "|").
+    Conflict between rule 119 and token "^" resolved as shift ("<" < "^").
+    Conflict between rule 119 and token "&^" resolved as shift ("<" < "&^").
+    Conflict between rule 119 and token "<<" resolved as shift ("<" < "<<").
+    Conflict between rule 119 and token ">>" resolved as shift ("<" < ">>").
+    Conflict between rule 119 and token "&&" resolved as reduce ("&&" < "<").
+    Conflict between rule 119 and token "||" resolved as reduce ("||" < "<").
+    Conflict between rule 120 and token "+" resolved as shift ("<=" < "+").
+    Conflict between rule 120 and token "-" resolved as shift ("<=" < "-").
+    Conflict between rule 120 and token "*" resolved as shift ("<=" < "*").
+    Conflict between rule 120 and token "/" resolved as shift ("<=" < "/").
+    Conflict between rule 120 and token "%" resolved as shift ("<=" < "%").
+    Conflict between rule 120 and token "&" resolved as shift ("<=" < "&").
+    Conflict between rule 120 and token "|" resolved as shift ("<=" < "|").
+    Conflict between rule 120 and token "^" resolved as shift ("<=" < "^").
+    Conflict between rule 120 and token "&^" resolved as shift ("<=" < "&^").
+    Conflict between rule 120 and token "<<" resolved as shift ("<=" < "<<").
+    Conflict between rule 120 and token ">>" resolved as shift ("<=" < ">>").
+    Conflict between rule 120 and token "&&" resolved as reduce ("&&" < "<=").
+    Conflict between rule 120 and token "||" resolved as reduce ("||" < "<=").
+    Conflict between rule 121 and token "+" resolved as shift (">" < "+").
+    Conflict between rule 121 and token "-" resolved as shift (">" < "-").
+    Conflict between rule 121 and token "*" resolved as shift (">" < "*").
+    Conflict between rule 121 and token "/" resolved as shift (">" < "/").
+    Conflict between rule 121 and token "%" resolved as shift (">" < "%").
+    Conflict between rule 121 and token "&" resolved as shift (">" < "&").
+    Conflict between rule 121 and token "|" resolved as shift (">" < "|").
+    Conflict between rule 121 and token "^" resolved as shift (">" < "^").
+    Conflict between rule 121 and token "&^" resolved as shift (">" < "&^").
+    Conflict between rule 121 and token "<<" resolved as shift (">" < "<<").
+    Conflict between rule 121 and token ">>" resolved as shift (">" < ">>").
+    Conflict between rule 121 and token "&&" resolved as reduce ("&&" < ">").
+    Conflict between rule 121 and token "||" resolved as reduce ("||" < ">").
+    Conflict between rule 122 and token "+" resolved as shift (">=" < "+").
+    Conflict between rule 122 and token "-" resolved as shift (">=" < "-").
+    Conflict between rule 122 and token "*" resolved as shift (">=" < "*").
+    Conflict between rule 122 and token "/" resolved as shift (">=" < "/").
+    Conflict between rule 122 and token "%" resolved as shift (">=" < "%").
+    Conflict between rule 122 and token "&" resolved as shift (">=" < "&").
+    Conflict between rule 122 and token "|" resolved as shift (">=" < "|").
+    Conflict between rule 122 and token "^" resolved as shift (">=" < "^").
+    Conflict between rule 122 and token "&^" resolved as shift (">=" < "&^").
+    Conflict between rule 122 and token "<<" resolved as shift (">=" < "<<").
+    Conflict between rule 122 and token ">>" resolved as shift (">=" < ">>").
+    Conflict between rule 122 and token "&&" resolved as reduce ("&&" < ">=").
+    Conflict between rule 122 and token "||" resolved as reduce ("||" < ">=").

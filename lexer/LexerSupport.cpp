@@ -4,8 +4,6 @@
 #include <cstdint>
 #include <iostream>
 #include <deque>
-#include <vector>
-#include "parser.tab.hpp"
 
 namespace {
     std::string source;
@@ -15,12 +13,6 @@ namespace {
     std::size_t offset = 0;
     SourceRange literalStart{};
     std::deque<std::string> tokenText;
-    struct Delimiter {
-        int closing;
-        bool header;
-    };
-    std::vector<Delimiter> delimiters;
-    bool headerPending = false;
     LexerSupport::Diagnostic diagnostic;
 
     unsigned Utf8Width(unsigned char first) {
@@ -73,8 +65,6 @@ void LexerSupport::Reset(const std::string& input, const std::string& name) {
     offset = 0;
     literalStart = {};
     tokenText.clear();
-    delimiters.clear();
-    headerPending = false;
     if (source.compare(0, 3, "\xEF\xBB\xBF") == 0) {
         offset = 3;
         column = 4;
@@ -148,38 +138,6 @@ long long LexerSupport::RuneValue(std::string_view spelling) {
     }
 }
 
-
-int LexerSupport::ClassifyToken(int token) {
-    switch (token) {
-        case KW_IF: case KW_FOR: case KW_SWITCH: case KW_SELECT:
-            headerPending = true;
-            break;
-        case LEFT_PAREN: case LEFT_BRACKET:
-            delimiters.push_back({token == LEFT_PAREN ? RIGHT_PAREN : RIGHT_BRACKET, headerPending});
-            headerPending = false;
-            break;
-        case LEFT_BRACE: {
-            bool body = headerPending;
-            delimiters.push_back({RIGHT_BRACE, false});
-            headerPending = false;
-            if (body) return BODY_BRACE;
-            break;
-        }
-        case RIGHT_PAREN: case RIGHT_BRACKET: case RIGHT_BRACE:
-            if (!delimiters.empty() && delimiters.back().closing == token) {
-                headerPending = delimiters.back().header;
-                delimiters.pop_back();
-            }
-            break;
-        default:
-            break;
-    }
-    return token;
-}
-
-void LexerSupport::ResumeHeader() {
-    if (!delimiters.empty() && delimiters.back().closing == RIGHT_BRACE) delimiters.back().header = true;
-}
 
 bool LexerSupport::Identifier(SourceRange location) {
     bool first = true;

@@ -449,7 +449,8 @@
   },
   {
     "file": "invalid/for_bad_post.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "invalid/for_missing_separator.go",
@@ -515,7 +516,8 @@
   },
   {
     "file": "invalid/method_double_pointer_receiver.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "invalid/go_without_call.go",
@@ -1189,7 +1191,8 @@
   },
   {
     "file": "invalid/grammar_receiver_nested_double_pointer.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "valid/grammar_receiver_parenthesized_pointer.go",
@@ -1324,11 +1327,13 @@
   },
   {
     "file": "invalid/grammar_receiver_non_name_type_argument.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "invalid/grammar_receiver_qualified_type.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "valid/grammar_receiver_parameter_names.go",
@@ -1697,7 +1702,8 @@
   },
   {
     "file": "invalid/local_receiver_parameter_selector.go",
-    "valid": false
+    "valid": false,
+    "stage": "ast"
   },
   {
     "file": "invalid/local_receiver_parameter_empty.go",

@@ -28,7 +28,7 @@ static int InvalidToken() {
 #define RETURN_TOKEN(token, semi) \
     do { \
         autoSemi = (semi); \
-        return LexerSupport::ClassifyToken(token); \
+        return token; \
     } while (0)
 
 // Text tokens preserve exact spelling, including large Go constants and escapes.

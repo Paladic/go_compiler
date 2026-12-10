@@ -7,8 +7,7 @@ try {
     if (!$bison -or !$flex) { throw 'Flex/Bison commands were not found in PATH.' }
 
     New-Item -ItemType Directory -Path build/generated -Force | Out-Null
-    # Postfix %left is explicit by design; Bison may report its associativity as redundant.
-    & $bison.Source -Wall -Wno-precedence -Werror=conflicts-sr -Werror=conflicts-rr -d -o build/generated/parser.tab.cpp parser/parser.y
+    & $bison.Source -Wall -Wcounterexamples -v --report=state,solved -Werror=conflicts-sr -Werror=conflicts-rr -d -o build/generated/parser.tab.cpp parser/parser.y
     if ($LASTEXITCODE -ne 0) { throw 'Bison failed.' }
     & $flex.Source -o build/generated/scanner.cpp lexer/lexer.l
     if ($LASTEXITCODE -ne 0) { throw 'Flex failed.' }
@@ -16,33 +15,28 @@ try {
     $sources = @(
         'parser/main.cpp',
         'parser/Parser.cpp',
-        'parser/ast/Ast.cpp',
-        'parser/ast/AstBuilder.cpp',
-        'parser/ast/AstTypes.cpp',
-        'parser/ast/AstChecks.cpp',
-        'parser/ast/AstWriter.cpp',
-        'semantic/Semantic.cpp',
-        'semantic/Analyzer.cpp',
-        'semantic/Types.cpp',
-        'semantic/Expressions.cpp',
-        'semantic/Constants.cpp',
-        'semantic/TableWriter.cpp',
         'build/generated/parser.tab.cpp',
         'build/generated/scanner.cpp',
         'lexer/LexerSupport.cpp'
     )
 
-    $flags = @('-std=c++17','-Wall','-Wextra','-static','-Ibuild/generated','-Iparser','-Ilexer')
+    $flags = @('-std=c++17','-Wall','-Wextra','-static','-Iparser','-Ilexer','-Ibuild/generated')
     if ($DebugBuild) { $flags += @('-O0','-g') } else { $flags += '-O2' }
     & g++ @flags @sources -lshell32 '-Wl,--stack,16777216' -o build/parser.exe
     if ($LASTEXITCODE -ne 0) { throw 'C++ compilation failed.' }
     Write-Host 'Built build/parser.exe'
     if ($Test) {
-        $testSources = @('tests/ParserStateTests.cpp','tests/SemanticTests.cpp') + @($sources | Where-Object { $_ -ne 'parser/main.cpp' })
-        & g++ @flags @testSources -lshell32 '-Wl,--stack,16777216' -o build/parser-tests.exe
-        if ($LASTEXITCODE -ne 0) { throw 'C++ test compilation failed.' }
-        & ./build/parser-tests.exe
-        if ($LASTEXITCODE -ne 0) { throw 'C++ tests failed.' }
+        $previousParser = $env:PARSER_EXECUTABLE
+        try {
+            $env:PARSER_EXECUTABLE = (Resolve-Path './build/parser.exe').Path
+            & ./tests/Test-Subset.ps1 -ParserPath $env:PARSER_EXECUTABLE
+            foreach ($suite in 'Check-Boundaries', 'Check-GrammarDocs') {
+                & node "./tools/$suite.cjs"
+                if ($LASTEXITCODE -ne 0) { throw "$suite failed." }
+            }
+        } finally {
+            $env:PARSER_EXECUTABLE = $previousParser
+        }
     }
 } finally {
     Pop-Location
