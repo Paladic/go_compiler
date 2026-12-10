@@ -55,3 +55,20 @@ const boundaries = JSON.parse(html.match(/<script type="application\/json" id="b
 const testCases = JSON.parse(fs.readFileSync(path.join(root, 'tests/boundary-cases.json'), 'utf8'));
 if (JSON.stringify(boundaries) !== JSON.stringify(testCases)) throw Error('Примеры границ парсера в HTML устарели');
 console.log(testCases.length+' примеров ограничений синхронизированы с HTML.');
+
+// Часть якорей создаётся при рендеринге карточек из book.
+const anchors = new Set(ids);
+for (const [, id] of html.matchAll(/<[^<>]+?\sid="([\w-]+)"[^<>]*>/g)) {
+    if (anchors.has(id)) throw Error("Повторяется якорь "+id);
+    anchors.add(id);
+}
+for (const [, id] of html.matchAll(/href="#([\w-]+)"/g)) {
+    if (!anchors.has(id)) throw Error("Отсутствует якорь "+id);
+}
+for (const item of testCases) {
+    for (const name of item.rules) if (!ids.has(name)) throw Error(item.id+": "+name);
+}
+for (const r of book) {
+    if (!r.purpose || !r.alts.every(a=>a.desc.trim() && a.source.trim())) throw Error(r.n);
+}
+console.log("Якоря и ссылки на правила проверены.");

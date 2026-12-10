@@ -5,7 +5,11 @@
     "expected": "accepted",
     "title": "Импорты с разделителями",
     "explanation": "Flex вставляет точку с запятой после завершённой строки импорта. Грамматика также допускает явный разделитель перед закрывающей скобкой.",
-    "rules": ["imports", "paths", "optional_semicolon"],
+    "rules": [
+      "imports",
+      "paths",
+      "optional_semicolon"
+    ],
     "source": "package p\nimport (\n    \"fmt\"\n    \"os\"\n)\n"
   },
   {
@@ -14,7 +18,10 @@
     "expected": "accepted",
     "title": "Вложенные указатели, массивы и срезы",
     "explanation": "Рекурсия type позволяет вложить тип в тип, не перечисляя отдельные комбинации звёздочек и квадратных скобок.",
-    "rules": ["type", "variable"],
+    "rules": [
+      "type",
+      "variable"
+    ],
     "source": "package p\nvar ptr *[4][]*int\n"
   },
   {
@@ -23,7 +30,10 @@
     "expected": "accepted",
     "title": "Типизированная константа",
     "explanation": "В constant есть форма с явным type между списком имён и инициализирующим выражением.",
-    "rules": ["constant", "declaration"],
+    "rules": [
+      "constant",
+      "declaration"
+    ],
     "source": "package p\nconst Pi float64 = 3.14\n"
   },
   {
@@ -32,7 +42,10 @@
     "expected": "accepted",
     "title": "Два получателя метода",
     "explanation": "Форма receiver описана общими parameters. Проверка, что получатель ровно один, сознательно отложена за пределы нынешней грамматики.",
-    "rules": ["function", "parameters"],
+    "rules": [
+      "function",
+      "parameters"
+    ],
     "source": "package p\ntype T int\nfunc (a T, b T) M() {}\n"
   },
   {
@@ -41,7 +54,10 @@
     "expected": "accepted",
     "title": "Двойной указатель в receiver",
     "explanation": "Общий type разрешает **T. Для типа получателя метода Go накладывает более узкое ограничение, которое мы проверим позже.",
-    "rules": ["type", "function"],
+    "rules": [
+      "type",
+      "function"
+    ],
     "source": "package p\ntype T int\nfunc (p **T) M() {}\n"
   },
   {
@@ -50,7 +66,10 @@
     "expected": "accepted",
     "title": "Короткое объявление в постчасти for",
     "explanation": "Сейчас третья часть for использует общий optional_simple. По Go постчасть не может быть коротким объявлением; проверка пока не реализована.",
-    "rules": ["for_statement", "optional_simple"],
+    "rules": [
+      "for_statement",
+      "optional_simple"
+    ],
     "source": "package p\nfunc f() { for i := 0; i < 5; j := 1 {} }\n"
   },
   {
@@ -59,7 +78,10 @@
     "expected": "accepted",
     "title": "Арифметическое выражение как инструкция",
     "explanation": "simple_statement допускает любое expression. В Go выражением-инструкцией может быть не любое выражение; это структурная проверка следующего этапа.",
-    "rules": ["simple_statement", "statement"],
+    "rules": [
+      "simple_statement",
+      "statement"
+    ],
     "source": "package p\nfunc f() { 1 + 2 }\n"
   },
   {
@@ -68,7 +90,11 @@
     "expected": "accepted",
     "title": "Повторный default в switch",
     "explanation": "cases допускает список меток. Проверка уникальности default намеренно не входит в эту грамматику.",
-    "rules": ["switch_statement", "cases", "case_label"],
+    "rules": [
+      "switch_statement",
+      "cases",
+      "case_label"
+    ],
     "source": "package p\nfunc f() { switch 1 { default: default: } }\n"
   },
   {
@@ -77,7 +103,10 @@
     "expected": "accepted",
     "title": "Селектор слева от :=",
     "explanation": "Обе части короткого объявления описаны как expressions. Позже потребуется проверить, что слева находятся только идентификаторы.",
-    "rules": ["simple_statement", "expressions"],
+    "rules": [
+      "simple_statement",
+      "expressions"
+    ],
     "source": "package p\nfunc f() { value.field := 1 }\n"
   },
   {
@@ -86,7 +115,10 @@
     "expected": "accepted",
     "title": "Три переменные в for range",
     "explanation": "В грамматике range используется общий expressions. Структурное ограничение на число переменных будет проверяться после построения дерева.",
-    "rules": ["for_statement", "expressions"],
+    "rules": [
+      "for_statement",
+      "expressions"
+    ],
     "source": "package p\nfunc f() { for a, b, c := range xs {} }\n"
   },
   {
@@ -95,7 +127,9 @@
     "expected": "accepted",
     "title": "break вне цикла",
     "explanation": "Правило statement распознаёт ключевое слово break. Допустимость контекста требует анализа вложенности инструкций.",
-    "rules": ["statement"],
+    "rules": [
+      "statement"
+    ],
     "source": "package p\nfunc f() { break }\n"
   },
   {
@@ -104,7 +138,10 @@
     "expected": "rejected",
     "title": "Пустое условие if",
     "explanation": "В condition требуется выражение, даже если перед ним указан инициализатор. Синтаксический анализ отклоняет вход без AST.",
-    "rules": ["if_statement", "condition"],
+    "rules": [
+      "if_statement",
+      "condition"
+    ],
     "source": "package p\nfunc f() { if x := 1; {} }\n"
   },
   {
@@ -113,7 +150,9 @@
     "expected": "rejected",
     "title": "Отсутствует тип ключа map",
     "explanation": "Правило type требует тип ключа между [ и ]. Это ошибка синтаксической формы, а не семантики.",
-    "rules": ["type"],
+    "rules": [
+      "type"
+    ],
     "source": "package p\nvar ages map[]int\n"
   },
   {
@@ -122,7 +161,10 @@
     "expected": "rejected",
     "title": "Нет правой части присваивания",
     "explanation": "В simple_statement после = обязателен список expressions.",
-    "rules": ["simple_statement", "expressions"],
+    "rules": [
+      "simple_statement",
+      "expressions"
+    ],
     "source": "package p\nfunc f() { x = }\n"
   },
   {
@@ -131,7 +173,9 @@
     "expected": "rejected",
     "title": "Нет максимальной границы трёхиндексного среза",
     "explanation": "После второго двоеточия грамматика требует expression.",
-    "rules": ["primary_expression"],
+    "rules": [
+      "primary_expression"
+    ],
     "source": "package p\nfunc f() { x = values[1:3:] }\n"
   },
   {
@@ -140,7 +184,9 @@
     "expected": "rejected",
     "title": "Параметры типов в объявлении",
     "explanation": "Generics не входят в текущее учебное подмножество. Это сознательно неподдерживаемый синтаксис, а не ошибка языка Go.",
-    "rules": ["function"],
+    "rules": [
+      "function"
+    ],
     "source": "package p\nfunc F[T any](v T) T { return v }\n"
   },
   {
@@ -149,7 +195,33 @@
     "expected": "rejected",
     "title": "Оператор select",
     "explanation": "Select и каналы не поддерживаются в выбранном подмножестве; лексер возвращает KW_SELECT, для которого пока нет продукции.",
-    "rules": ["statement"],
+    "rules": [
+      "statement"
+    ],
     "source": "package p\nfunc f() { select {} }\n"
+  },
+  {
+    "id": "function-result-count",
+    "category": "deferred",
+    "expected": "accepted",
+    "title": "Число возвращаемых значений",
+    "explanation": "Сигнатура объявляет два результата, return содержит одно значение. Сопоставление результатов с типами выражений выполняет будущий анализ типов.",
+    "rules": [
+      "result",
+      "statement"
+    ],
+    "source": "package p\nfunc pair() (int, int) { return 1 }\n"
+  },
+  {
+    "id": "map-literal-key",
+    "category": "deferred",
+    "expected": "accepted",
+    "title": "Элемент map без ключа",
+    "explanation": "Общий список элементов сохраняет форму выражения. Для литерала map ключ обязателен: это проверит структурный проход после построения дерева.",
+    "rules": [
+      "literal_type",
+      "element"
+    ],
+    "source": "package p\nvar m = map[int]int{1}\n"
   }
 ]

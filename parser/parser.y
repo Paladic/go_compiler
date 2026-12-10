@@ -122,7 +122,6 @@
 %start program
 
 %%
-/* Файл начинается с package. Все импорты идут до объявлений. */
 program: KW_PACKAGE IDENTIFIER ";" imports declarations
     ;
 
@@ -182,14 +181,17 @@ names: IDENTIFIER
     | names "," IDENTIFIER
     ;
 
-/* Каждый префикс оборачивает следующий тип. */
 type: IDENTIFIER
+    | KW_FUNC function_inputs result
     | "*" type
-    | "[" "]" type
+    | literal_type
     | "[" expression "]" type
-    | KW_MAP "[" type "]" type
     | KW_STRUCT "{" "}"
     | KW_STRUCT "{" fields optional_semicolon "}"
+    ;
+
+literal_type: "[" "]" type
+    | KW_MAP "[" type "]" type
     ;
 
 fields: names type
@@ -202,10 +204,23 @@ function: KW_FUNC IDENTIFIER parameters result block
 
 result: %empty
     | type
+    | "(" types optional_comma ")"
+    ;
+
+types: type
+    | types "," type
+    ;
+
+function_inputs: "(" ")"
+    | "(" types optional_comma ")"
+    | "(" "..." type optional_comma ")"
+    | "(" types "," "..." type optional_comma ")"
     ;
 
 parameters: "(" ")"
     | "(" parameter_list optional_comma ")"
+    | "(" IDENTIFIER "..." type optional_comma ")"
+    | "(" parameter_list "," IDENTIFIER "..." type optional_comma ")"
     ;
 
 parameter_list: names type
@@ -216,7 +231,6 @@ block: "{" statements "}"
     | "{" statements statement "}"
     ;
 
-/* Левая рекурсия накапливает завершённые инструкции. Перед } разделитель можно опустить. */
 statements: %empty
     | statements statement ";"
     | statements ";"
@@ -228,6 +242,8 @@ statement: declaration
     | if_statement
     | for_statement
     | switch_statement
+    | KW_GO call
+    | KW_DEFER call
     | KW_RETURN
     | KW_RETURN expressions
     | KW_BREAK
@@ -286,7 +302,6 @@ switch_statement: KW_SWITCH switch_header "{" "}"
     | KW_SWITCH switch_header "{" cases statements statement "}"
     ;
 
-/* Между двумя метками каждая инструкция заканчивается точкой с запятой. */
 cases: case_label
     | cases statements case_label
     ;
@@ -299,7 +314,6 @@ expressions: expression
     | expressions "," expression
     ;
 
-/* Бинарные операторы используют пять уровней %left, от слабого к сильному. */
 expression: unary_expression
     | expression "||" expression
     | expression "&&" expression
@@ -332,14 +346,33 @@ unary_expression: primary_expression
     ;
 
 primary_expression: IDENTIFIER
+    | literal_type literal_body
+    | KW_FUNC parameters result block
     | literal
     | "(" expression ")"
     | primary_expression "." IDENTIFIER
+    | primary_expression "." "(" type ")"
     | primary_expression "[" expression "]"
     | primary_expression "[" optional_expression ":" optional_expression "]"
     | primary_expression "[" optional_expression ":" expression ":" expression "]"
-    | primary_expression "(" ")"
+    | call
+    ;
+
+call: primary_expression "(" ")"
     | primary_expression "(" expressions optional_comma ")"
+    | primary_expression "(" expressions "..." optional_comma ")"
+    ;
+
+literal_body: "{" "}"
+    | "{" elements optional_comma "}"
+    ;
+
+elements: element
+    | elements "," element
+    ;
+
+element: expression
+    | expression ":" expression
     ;
 
 literal: DECIMAL_LITERAL
