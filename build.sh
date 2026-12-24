@@ -11,6 +11,7 @@ g++ -std=c++17 -Wall -Wextra -O2 -Iparser -Ilexer -Ibuild/generated \
 if [ "${1:-}" = "--test" ]; then
     export PARSER_EXECUTABLE="$PWD/build/parser-linux"
     node tools/Check-Subset.cjs
+    node tools/Check-Project.cjs
     node tools/Check-Boundaries.cjs
     node tools/Check-GrammarDocs.cjs
 fi

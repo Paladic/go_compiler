@@ -74,10 +74,10 @@
   },
   {
     "id": "expression-statement",
-    "category": "deferred",
-    "expected": "accepted",
+    "category": "rejected",
+    "expected": "rejected",
     "title": "Арифметическое выражение как инструкция",
-    "explanation": "simple_statement допускает любое expression. В Go выражением-инструкцией может быть не любое выражение; это структурная проверка следующего этапа.",
+    "explanation": "Самостоятельная инструкция допускает вызов. Для суммы требуется контекст выражения, например правая часть присваивания.",
     "rules": [
       "simple_statement",
       "statement"
@@ -89,7 +89,7 @@
     "category": "deferred",
     "expected": "accepted",
     "title": "Повторный default в switch",
-    "explanation": "cases допускает список меток. Проверка уникальности default намеренно не входит в эту грамматику.",
+    "explanation": "Грамматика допускает несколько ветвей с меткой default. Проверка уникальности default намеренно не входит в эту грамматику.",
     "rules": [
       "switch_statement",
       "cases",
@@ -223,5 +223,29 @@
       "element"
     ],
     "source": "package p\nvar m = map[int]int{1}\n"
+  },
+  {
+    "id": "last-fallthrough",
+    "category": "unsupported",
+    "expected": "rejected",
+    "title": "Пропущен разделитель после fallthrough перед скобкой",
+    "explanation": "В учебной грамматике после fallthrough требуется точка с запятой. Перенос строки также подходит, поскольку лексер вставляет разделитель.",
+    "rules": [
+      "cases",
+      "case_clause"
+    ],
+    "source": "package main\nfunc f(){ switch x { case 1: fallthrough } }"
+  },
+  {
+    "id": "final-fallthrough-terminated",
+    "category": "deferred",
+    "expected": "accepted",
+    "title": "Переход из последнего default с разделителем",
+    "explanation": "Парсер распознаёт переход в конце ветви. Будущий проход по AST должен отклонить его, если в списке нет следующей ветви.",
+    "rules": [
+      "cases",
+      "case_clause"
+    ],
+    "source": "package p\nfunc f(x int){switch x {case 0: a(); default: fallthrough;}}\n"
   }
 ]

@@ -23,6 +23,7 @@ static int InvalidToken() {
     return LEXICAL_ERROR;
 }
 
+#define YY_DECL int ScanToken()
 #define YY_USER_ACTION LexerSupport::Advance(yytext, yyleng, yylloc);
 
 #define RETURN_TOKEN(token, semi) \
@@ -549,7 +550,7 @@ RAW_STRING_CHAR         ({ASCII_RAW_STRING_CHAR}|{UTF8_CHAR})
         );
     }
 
-    return 0;
+    return FILE_END;
 }
 
     /* ---------- Отлавливаем все остальное как ошибку ---------- */

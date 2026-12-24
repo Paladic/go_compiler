@@ -30,7 +30,7 @@ try {
         try {
             $env:PARSER_EXECUTABLE = (Resolve-Path './build/parser.exe').Path
             & ./tests/Test-Subset.ps1 -ParserPath $env:PARSER_EXECUTABLE
-            foreach ($suite in 'Check-Boundaries', 'Check-GrammarDocs') {
+            foreach ($suite in 'Check-Project', 'Check-Boundaries', 'Check-GrammarDocs') {
                 & node "./tools/$suite.cjs"
                 if ($LASTEXITCODE -ne 0) { throw "$suite failed." }
             }

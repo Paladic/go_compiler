@@ -109,6 +109,7 @@
 %token COLON ":"
 %token DOT "."
 %token SEMICOLON ";"
+%token FILE_END
 %token LEXICAL_ERROR
 %token CHANNEL_ARROW "<-"
 %token ELLIPSIS "..."
@@ -122,7 +123,11 @@
 %start program
 
 %%
-program: KW_PACKAGE IDENTIFIER ";" imports declarations
+program: file
+    | program file
+    ;
+
+file: KW_PACKAGE IDENTIFIER ";" imports declarations FILE_END
     ;
 
 imports: %empty
@@ -185,12 +190,12 @@ type: IDENTIFIER
     | KW_FUNC function_inputs result
     | "*" type
     | literal_type
-    | "[" expression "]" type
     | KW_STRUCT "{" "}"
     | KW_STRUCT "{" fields optional_semicolon "}"
     ;
 
 literal_type: "[" "]" type
+    | "[" expression "]" type
     | KW_MAP "[" type "]" type
     ;
 
@@ -227,13 +232,20 @@ parameter_list: names type
     | parameter_list "," names type
     ;
 
-block: "{" statements "}"
-    | "{" statements statement "}"
+block: "{" statements optional_semicolons "}"
     ;
 
 statements: %empty
-    | statements statement ";"
-    | statements ";"
+    | statement
+    | statements semicolons statement
+    ;
+
+optional_semicolons: %empty
+    | semicolons
+    ;
+
+semicolons: ";"
+    | semicolons ";"
     ;
 
 statement: declaration
@@ -250,7 +262,7 @@ statement: declaration
     | KW_CONTINUE
     ;
 
-simple_statement: expression
+simple_statement: call
     | expressions "=" expressions
     | expressions ":=" expressions
     | expression "+=" expression
@@ -293,17 +305,24 @@ optional_expression: %empty
     | expression
     ;
 
-switch_header: optional_expression
-    | optional_simple ";" optional_expression
+switch_statement: KW_SWITCH optional_expression switch_body
+    | KW_SWITCH optional_simple ";" optional_expression switch_body
     ;
 
-switch_statement: KW_SWITCH switch_header "{" "}"
-    | KW_SWITCH switch_header "{" cases statements "}"
-    | KW_SWITCH switch_header "{" cases statements statement "}"
+switch_body: "{" cases "}"
     ;
 
-cases: case_label
-    | cases statements case_label
+cases: %empty
+    | cases case_clause
+    ;
+
+case_clause: case_label branch_body
+    | case_label branch_body KW_FALLTHROUGH semicolons
+    ;
+
+branch_body: %empty
+    | branch_body statement ";"
+    | branch_body ";"
     ;
 
 case_label: KW_CASE expressions ":"

@@ -9,7 +9,13 @@ const book = JSON.parse(html.match(/<script type="application\/json" id="book">(
 const grammar = fs.readFileSync(path.join(root, 'parser/parser.y'), 'utf8').replace(/\r/g, '');
 const rules = [...grammar.matchAll(/^(\w+): ([\s\S]*?)\n    ;/gm)];
 const traceCache = new Map();
-function trace(source) {
+function trace(source, project) {
+    if (project) {
+        const run = spawnSync(parserExecutable(), ["--trace", "--project", path.join(root, project)], {encoding:"utf8"});
+        if (run.error) throw run.error;
+        if (run.status !== 0) throw Error(run.stderr);
+        return run.stderr;
+    }
     if (!traceCache.has(source)) {
         const run = spawnSync(parserExecutable(), ['--trace', '-'], {input: source+'\n', encoding:'utf8'});
         if (run.error) throw run.error;
@@ -29,7 +35,8 @@ for (const [index, match] of rules.entries()) {
         throw Error('Обновите справочник: '+match[1]);
     ids.add(rule.n);
     rule.alts.forEach((alt, i) => {
-        if (alt.rhs !== alternatives[i] || !alt.desc || !alt.source || !trace(alt.source).includes('(line '+(line+i)+'):'))
+        if (alt.project && fs.readFileSync(path.join(root, alt.project), "utf8").replace(/\r/g, "") !== alt.source) throw Error(alt.project);
+        if (alt.rhs !== alternatives[i] || !alt.desc || !alt.source || !trace(alt.source, alt.project).includes('(line '+(line+i)+'):'))
             throw Error(rule.n+' → '+alt.rhs+'\n'+alt.source);
         count++;
     });
